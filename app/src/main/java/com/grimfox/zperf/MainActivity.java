@@ -53,6 +53,9 @@ public class MainActivity extends Activity {
     private TextView status;
     private Button btnMain;
     private Button btnShizuku;
+    private LoaderView loader;
+    private boolean fading;
+    private final Runnable poll = this::refresh;
 
     private final Shizuku.OnBinderReceivedListener onBinder = this::refresh;
     private final Shizuku.OnBinderDeadListener onDead = () -> {
@@ -112,6 +115,11 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new KsuBridge(this, web), "ksu");
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView v, String url) {
+                ui.postDelayed(MainActivity.this::fadeOutOverlay, 350);
+            }
+
+            @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 if ("ksu".equals(r.getUrl().getScheme()) && "icon".equals(r.getUrl().getHost())) {
                     return icon(r.getUrl().getLastPathSegment());
@@ -135,6 +143,11 @@ public class MainActivity extends Activity {
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setGravity(Gravity.CENTER);
         overlay.addView(title);
+
+        loader = new LoaderView(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(84), dp(84));
+        lp.topMargin = dp(28);
+        overlay.addView(loader, lp);
 
         status = new TextView(this);
         status.setTextColor(Color.WHITE);
@@ -172,6 +185,7 @@ public class MainActivity extends Activity {
         Shizuku.removeBinderReceivedListener(onBinder);
         Shizuku.removeBinderDeadListener(onDead);
         Shizuku.removeRequestPermissionResultListener(onPerm);
+        ui.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
 
@@ -184,6 +198,8 @@ public class MainActivity extends Activity {
     private void refresh() {
         if (service != null || binding) return;
         if (!Shizuku.pingBinder()) {
+            ui.removeCallbacks(poll);
+            ui.postDelayed(poll, 1500);
             btnShizuku.setVisibility(View.VISIBLE);
             show("Shizuku belum aktif.\n\nBuka aplikasi Shizuku lalu mulai lewat Wireless debugging atau ADB, kemudian kembali ke sini.",
                     "Cek lagi");
@@ -258,16 +274,33 @@ public class MainActivity extends Activity {
     }
 
     private void showApp() {
-        overlay.setVisibility(View.GONE);
+        status.setText("Menyiapkan tampilan...");
+        btnMain.setVisibility(View.GONE);
+        btnShizuku.setVisibility(View.GONE);
         web.setVisibility(View.VISIBLE);
         if (!pageLoaded) {
             pageLoaded = true;
             web.loadUrl("file:///android_asset/webroot/index.html");
+            ui.postDelayed(this::fadeOutOverlay, 4000);
+        } else {
+            fadeOutOverlay();
         }
     }
 
+    private void fadeOutOverlay() {
+        if (fading || overlay.getVisibility() != View.VISIBLE || service == null) return;
+        fading = true;
+        overlay.animate().alpha(0f).setDuration(380).withEndAction(() -> {
+            overlay.setVisibility(View.GONE);
+            fading = false;
+        }).start();
+    }
+
     private void show(String msg, String button) {
-        if (pageLoaded && service != null) return;
+        if (service != null && overlay.getVisibility() != View.VISIBLE) return;
+        overlay.animate().cancel();
+        fading = false;
+        overlay.setAlpha(1f);
         overlay.setVisibility(View.VISIBLE);
         web.setVisibility(View.INVISIBLE);
         status.setText(msg);
