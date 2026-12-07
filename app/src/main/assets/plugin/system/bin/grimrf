@@ -1,0 +1,6 @@
+#!/system/bin/sh
+# CLI wrapper: 'grimrf <perintah>' dari QuickShell / Tasker / terminal GrimFox
+_s=$(readlink -f "$0" 2>/dev/null || echo "$0")
+_m="${_s%/system/bin/*}"
+[ -f "$_m/scripts/grimrf.sh" ] || _m="${AXERONDIR:-${GRIMFOXDIR:-/data/user_de/0/com.android.shell/axeron}}/plugins/grim_render_freeze_pro"
+exec sh "$_m/scripts/grimrf.sh" "$@"

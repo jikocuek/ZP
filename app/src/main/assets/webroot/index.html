@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#faf9f5">
+<title>ZPERFOMANCE</title>
+<link rel="stylesheet" href="/internal/insets.css">
+<style>
+:root{
+  --bg:#07090d; --bg2:#0c0f15; --card:#11151d; --card2:#161b25; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+  --tx:#e9edf5; --mu:#8b94a7; --mu2:#5d6577;
+  --a1:#8fd3ff; --a2:#f2b84b; --a3:#8fd3ff; --warn:#ffb020; --bad:#ff5470; --ok:#8fd3ff;
+  --grad:linear-gradient(135deg,var(--a1),var(--a3) 45%,var(--a2));
+  --r:18px; --r2:12px;
+  --top:var(--safe-area-inset-top,var(--window-inset-top,env(safe-area-inset-top,0px)));
+  --bot:var(--safe-area-inset-bottom,var(--window-inset-bottom,env(safe-area-inset-bottom,0px)));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(900px 420px at 85% -120px,rgba(242,184,75,.20),transparent 60%),
+  radial-gradient(700px 380px at -10% -80px,rgba(143,211,255,.16),transparent 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg{display:block}
+.wrap{max-width:720px;margin:0 auto;padding:calc(var(--top) + 10px) 14px calc(var(--bot) + 96px)}
+
+/* header */
+.hdr{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 26px -8px rgba(143,211,255,.6)}
+.logo svg{width:24px;height:24px;color:#08141c}
+.ttl{flex:1;min-width:0}
+.ttl h1{margin:0;font-size:16.5px;font-weight:750;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.ttl p{margin:1px 0 0;font-size:12px;color:var(--mu)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:650;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mu2)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(143,211,255,.15)}
+.pill.game{border-color:rgba(242,184,75,.5);background:rgba(242,184,75,.14)}
+.pill.game .dot{background:#f5cf7e;box-shadow:0 0 0 4px rgba(242,184,75,.2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(242,184,75,.05)}}
+
+.demo{margin:0 0 12px;padding:9px 12px;border-radius:12px;font-size:12.5px;color:#ffd58a;background:rgba(255,176,32,.09);border:1px dashed rgba(255,176,32,.35)}
+
+/* cards */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.sec h2{margin:0;font-size:12px;font-weight:750;letter-spacing:1.1px;text-transform:uppercase;color:var(--mu)}
+.sec .sub{font-size:12px;color:var(--mu2)}
+.muted{color:var(--mu)} .small{font-size:12.5px}
+.hint{font-size:12.5px;color:var(--mu);margin:8px 0 0}
+.callout{display:flex;gap:10px;padding:11px 12px;border-radius:var(--r2);background:rgba(143,211,255,.07);border:1px solid rgba(143,211,255,.18);font-size:12.5px;color:#c4e4fb;margin-top:12px}
+.callout.warn{background:rgba(255,176,32,.07);border-color:rgba(255,176,32,.22);color:#f3d6a1}
+.callout.bad{background:rgba(255,84,112,.08);border-color:rgba(255,84,112,.25);color:#ffc2cd}
+.callout svg{flex:none;width:17px;height:17px;margin-top:1px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:12px;font-weight:650;font-size:14px;background:var(--card2);border:1px solid var(--line2);transition:transform .08s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:17px;height:17px}
+.btn.pri{background:var(--grad);color:#08141c;border:0;box-shadow:0 8px 22px -10px rgba(143,211,255,.7)}
+.btn.bad{color:#ff8da0;border-color:rgba(255,84,112,.35);background:rgba(255,84,112,.08)}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.btn[disabled],.btn.busy{opacity:.55;pointer-events:none}
+.btn.busy::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.gap{height:10px}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.qa button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--tx);text-align:center;line-height:1.25}
+.qa button:active{transform:scale(.97)}
+.qa .qi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.qa .qi svg{width:20px;height:20px}
+
+/* session hero */
+.hero{position:relative;overflow:hidden}
+.hero.live{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.hero.live::after{content:"";position:absolute;right:-40%;bottom:-60%;width:300px;height:300px;background:radial-gradient(circle,rgba(242,184,75,.25),transparent 65%);pointer-events:none}
+.hero .lbl{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--a1);text-transform:uppercase}
+.hero h3{margin:2px 0 2px;font-size:19px}
+.timer{font:600 13px ui-monospace,Menlo,monospace;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:11.5px;font-weight:650;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:#c9d0de;border:1px solid var(--line)}
+.chip.g{color:var(--a1);background:rgba(143,211,255,.08);border-color:rgba(143,211,255,.22)}
+.chip.v{color:#f5cf7e;background:rgba(242,184,75,.1);border-color:rgba(242,184,75,.28)}
+.chip.y{color:#ffcf73;background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.25)}
+.quick{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 2px;margin-top:12px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex:none;font-size:11px;color:var(--mu)}
+.quick button span.n{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* avatar */
+.av{--s:44px;position:relative;width:var(--s);height:var(--s);flex:none;border-radius:calc(var(--s)*.28);display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h),70%,45%),hsl(calc(var(--h) + 40),70%,32%));font-weight:800;font-size:calc(var(--s)*.36);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.av img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;background:var(--card2)}
+.av.lg{--s:54px}.av.sm{--s:36px}
+
+/* list rows / toggles */
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0;padding-top:2px}
+.li .t{font-weight:620;font-size:14.5px}
+.li .d{font-size:12.5px;color:var(--mu);margin-top:1px}
+.tag{display:inline-block;font-size:10.5px;font-weight:750;letter-spacing:.3px;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:1px;background:rgba(255,255,255,.07);color:var(--mu)}
+.tag.g{background:rgba(143,211,255,.12);color:var(--a1)} .tag.y{background:rgba(255,176,32,.12);color:var(--warn)} .tag.r{background:rgba(255,84,112,.12);color:#ff8da0} .tag.b{background:rgba(143,211,255,.12);color:var(--a3)}
+.sw{position:relative;width:48px;height:28px;flex:none;border-radius:99px;background:#252b38;border:1px solid var(--line2);transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#aab2c3;transition:.2s}
+.sw.on{background:var(--a1);border-color:transparent}
+.sw.on::after{left:23px;background:#08141c}
+.sw.dis{opacity:.35;pointer-events:none}
+
+/* segmented chips */
+.seg{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.seg button{padding:8px 12px;border-radius:10px;font-size:13px;font-weight:620;background:var(--card2);border:1px solid var(--line);color:#c6cdda}
+.seg button.on{background:rgba(143,211,255,.12);border-color:rgba(143,211,255,.55);color:var(--a1)}
+.seg button[disabled]{opacity:.32;pointer-events:none}
+.fld{margin-top:16px}
+.fld>.l{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mu)}
+.fld>.l small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mu2);margin-left:6px}
+
+/* option cards */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;text-align:left;padding:13px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line)}
+.opt .ot{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.opt .od{font-size:12px;color:var(--mu);margin-top:4px;line-height:1.4}
+.opt.on{border-color:var(--a1);background:linear-gradient(180deg,rgba(143,211,255,.10),rgba(143,211,255,.02))}
+.opt.on::after{content:"";position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 4px rgba(143,211,255,.18)}
+.opt[disabled]{opacity:.35;pointer-events:none}
+.opts.one{grid-template-columns:1fr}
+.prop{font:12px ui-monospace,Menlo,monospace;color:var(--mu);margin-top:10px;padding:8px 10px;border-radius:9px;background:rgba(0,0,0,.25);border:1px solid var(--line);word-break:break-all}
+.prop b{color:var(--a1);font-weight:600}
+
+/* game cards */
+.gc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.gc.live{border-color:rgba(242,184,75,.55)}
+.gh{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.gh .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh .pk{font-size:11.5px;color:var(--mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh .chips{margin-top:6px}
+.gh .chev{width:18px;height:18px;color:var(--mu2);transition:.2s}
+.gc.open .chev{transform:rotate(180deg)}
+.gb{padding:0 14px 16px;border-top:1px solid var(--line)}
+.gb .acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+
+.empty{text-align:center;padding:34px 18px}
+.empty .ei{width:62px;height:62px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;background:rgba(242,184,75,.12);color:#f5cf7e}
+.empty .ei svg{width:30px;height:30px}
+.empty h3{margin:0 0 4px;font-size:16px}
+.empty p{margin:0 0 16px;color:var(--mu);font-size:13px}
+
+/* device grid */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13px}
+.kv dt{color:var(--mu)} .kv dd{margin:0;text-align:right;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cap{font-size:11.5px;font-weight:650;padding:5px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mu2)}
+.cap.y{color:var(--a1);border-color:rgba(143,211,255,.25);background:rgba(143,211,255,.06)}
+.cap svg{width:12px;height:12px}
+
+/* whitelist chips */
+.wl{display:flex;flex-wrap:wrap;gap:8px}
+.wli{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 5px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600;max-width:100%}
+.wli .av{--s:26px;border-radius:8px;font-size:11px}
+.wli span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.wli button{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--mu)}
+.wli button svg{width:14px;height:14px}
+.plist{display:flex;flex-direction:column;gap:2px;margin-top:8px;font-size:12.5px;color:var(--mu)}
+.plist div{display:flex;gap:8px;align-items:center}
+.plist svg{width:14px;height:14px;color:var(--a1);flex:none}
+
+/* log */
+.log{font:11.5px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;background:#05070a;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:62vh;overflow:auto;color:#aeb7c8;margin:0}
+.log .e{color:#ff8da0}.log .s{color:var(--a1)}.log .f{color:var(--a3)}.log .w{color:var(--warn)}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 10px calc(var(--bot) + 8px);background:rgba(9,11,16,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;font-size:11px;font-weight:650;color:var(--mu2)}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--tx)}
+.nav button.on .ni{background:rgba(143,211,255,.14);color:var(--a1)}
+.nav .ni{width:52px;height:30px;border-radius:99px;display:grid;place-items:center;transition:.2s}
+
+/* sheet */
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.22s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:86vh;display:flex;flex-direction:column;background:#0f131a;border-top:1px solid var(--line2);border-radius:22px 22px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s linear .26s;padding-bottom:var(--bot)}
+.sheet.show{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.sheet .grab{width:40px;height:4px;border-radius:9px;background:#2b3242;margin:9px auto 4px}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:6px 16px 10px}
+.sheet .sh h3{margin:0;font-size:16px;flex:1}
+.sheet .sb{overflow:auto;padding:0 16px 16px;max-width:720px;width:100%;margin:0 auto}
+.sheet .sf{padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;gap:10px;max-width:720px;width:100%;margin:0 auto}
+.search{width:100%;height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);color:var(--tx);padding:0 14px;font:inherit;outline:none}
+.search:focus{border-color:rgba(143,211,255,.6)}
+.app{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:12px;width:100%;text-align:left}
+.app:active{background:rgba(255,255,255,.04)}
+.app .t{font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .p{font-size:11.5px;color:var(--mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck{width:24px;height:24px;flex:none;border-radius:8px;border:1.5px solid var(--line2);display:grid;place-items:center}
+.ck svg{width:15px;height:15px;opacity:0}
+.app.sel .ck{background:var(--a1);border-color:var(--a1);color:#08141c}
+.app.sel .ck svg{opacity:1}
+.pv h4{margin:16px 0 8px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.stat3 div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat3 b{display:block;font-size:20px}
+.stat3 span{font-size:11px;color:var(--mu)}
+
+/* toast */
+.toasts{position:fixed;left:0;right:0;bottom:calc(var(--bot) + 86px);z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+.toast{max-width:560px;width:max-content;max-width:100%;padding:11px 15px;border-radius:13px;font-size:13.5px;font-weight:550;background:#1c2230;border:1px solid var(--line2);box-shadow:0 10px 30px -10px rgba(0,0,0,.7);animation:tin .22s ease-out}
+.toast.ok{border-color:rgba(143,211,255,.4)} .toast.err{border-color:rgba(255,84,112,.5);color:#ffc0cb} .toast.note{border-color:rgba(143,211,255,.35);color:#c4e4fb}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.fade{animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.foot{text-align:center;color:var(--mu2);font-size:11.5px;margin:18px 0 4px}
+.foot code{font:11.5px ui-monospace,monospace;color:var(--mu);word-break:break-all}
+@media (max-width:380px){.opts{grid-template-columns:1fr}.qa button{font-size:10.5px}}
+
+/* v1.1: loading / error / sync / diag */
+.pill.bad{border-color:rgba(255,84,112,.45);background:rgba(255,84,112,.1);color:#ffb3c0}
+.pill.bad .dot{background:var(--bad)}
+.pill.ld .dot{background:var(--a3);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.skel{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
+.skel::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:sh 1.2s infinite}
+@keyframes sh{to{left:110%}}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--a1);border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
+.trace{font:11.5px/1.5 ui-monospace,Menlo,monospace;color:var(--mu);white-space:pre-wrap;word-break:break-all;background:#05070a;border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0 0;max-height:34vh;overflow:auto}
+.dg{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.dg:first-child{border-top:0}
+.dg .st{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;margin-top:1px}
+.dg .st svg{width:14px;height:14px}
+.dg .st.ok{background:rgba(143,211,255,.14);color:var(--a1)}
+.dg .st.no{background:rgba(255,84,112,.14);color:#ff8da0}
+.dg .st.in{background:rgba(143,211,255,.12);color:var(--a3)}
+.dg .t{font-weight:640;font-size:13.5px}
+.dg .d{font-size:12px;color:var(--mu);word-break:break-all;margin-top:1px}
+.sumrow{display:flex;gap:8px;margin:4px 0 10px}
+.sumrow div{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center;font-size:11px;color:var(--mu)}
+.sumrow b{display:block;font-size:18px;color:var(--tx)}
+.gc.ni .gh{opacity:.55}
+.sync{display:inline-flex;align-items:center;gap:5px}
+.sync i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
+.sync.bad i{background:var(--bad)}
+
+.quick button.busy,.qa button.busy{opacity:.5;pointer-events:none}
+
+/* ===== UI v2: glacier slate (freeze = es biru, game aktif = amber) ===== */
+:root{--bg:#0e1317;--bg2:#121920;--card:#151c22;--card2:#1c252d;--line:#25303a;--line2:#33404b;
+  --tx:#e7edf2;--mu:#93a2af;--mu2:#66757f;--a1:#8fd3ff;--a2:#f2b84b;--a3:#8fd3ff;--ok:#7fd8a8;--warn:#f2b84b;--bad:#ff7a6b;
+  --grad:#8fd3ff;--r:14px;--r2:10px}
+html,body{font-family:"Roboto Flex",Roboto,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+body{background:var(--bg)}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.hdr{padding:8px 2px 18px;gap:14px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--a1);box-shadow:none}
+.ttl h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.ttl h1 b{background:none;color:inherit;-webkit-background-clip:border-box;background-clip:border-box}
+.ttl p{font-size:12.5px}
+.pill{border-radius:8px;background:var(--card);padding:6px 10px;font-weight:600}
+.pill.on .dot{box-shadow:none}
+.pill.game{border-color:rgba(242,184,75,.45);background:rgba(242,184,75,.1);color:#f5cf7e}
+.pill.game .dot{background:var(--a2);box-shadow:none}
+.card{background:var(--card);border-radius:var(--r);padding:16px 16px 18px;margin-bottom:10px}
+.sec{margin-bottom:14px}
+.sec h2,.fld>.l,.pv h4{font-size:13.5px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--tx)}
+.sec .sub{font-size:12.5px;color:var(--mu)}
+.hero.live{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--a2)}
+.hero.live::after{display:none}
+.hero .lbl{font-size:12.5px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--a2)}
+.hero h3{font-size:20px;letter-spacing:-.02em}
+.btn{height:42px;border-radius:10px;background:var(--card2);border:1px solid var(--line2);font-weight:600}
+.btn.pri{background:var(--a1);color:#08141c;border:0;box-shadow:none}
+.btn.bad{color:var(--bad);background:transparent;border-color:rgba(255,122,107,.4)}
+.btn.sm{height:34px;border-radius:8px}
+.qa button{background:var(--card);border-radius:12px;padding:14px 4px 12px}
+.qa .qi{border-radius:9px;background:var(--card2)}
+.chip{border-radius:6px;background:var(--card2);color:#c3ced7;font-weight:600}
+.chip.g{color:var(--ok);background:rgba(127,216,168,.1);border-color:rgba(127,216,168,.25)}
+.chip.v{color:#f5cf7e;background:rgba(242,184,75,.1);border-color:rgba(242,184,75,.28)}
+.chip.y{color:#f5cf7e}
+.tag{border-radius:5px;background:var(--card2)}
+.tag.g{background:rgba(127,216,168,.12);color:var(--ok)}
+.av{background:hsl(var(--h),38%,34%);text-shadow:none;border-radius:calc(var(--s)*.24)}
+.sw{background:var(--card2);width:46px;height:26px}
+.sw::after{width:18px;height:18px;background:var(--mu)}
+.sw.on{background:var(--a1)}.sw.on::after{left:23px;background:#08141c}
+.seg button{border-radius:8px;background:var(--card2);font-weight:600}
+.seg button.on{background:rgba(143,211,255,.12);color:var(--a1)}
+.opt.on{background:rgba(143,211,255,.07)}
+.nav{background:rgba(14,19,23,.92);border-top:1px solid var(--line)}
+.nav button{color:var(--mu2);font-weight:600}
+.nav .ni{border-radius:9px;width:48px;height:30px}
+.nav button.on{color:var(--a1)}
+.nav button.on .ni{background:rgba(143,211,255,.13)}
+.sheet{background:var(--bg2);border-radius:18px 18px 0 0}
+.sheet .grab{background:var(--line2)}
+.search{background:var(--card);border-radius:10px}
+.search:focus{border-color:var(--a1)}
+.app.sel .ck{background:var(--a1);border-color:var(--a1)}
+.ck{border-radius:6px}
+.stat3 div{background:var(--card2);border-radius:10px;text-align:left;padding:11px 12px}
+.stat3 b{font-size:22px;letter-spacing:-.02em}
+.toast{background:var(--card2);border-radius:10px;box-shadow:0 8px 24px -12px rgba(0,0,0,.8)}
+.callout{border-radius:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== ZPERFOMANCE: tombol header + tema terang ===== */
+.hbtn{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line2);color:var(--ok)}
+.hbtn svg{width:19px;height:19px}
+.hbtn:active{background:var(--card2)}
+@media (prefers-color-scheme:light){
+:root{--bg:#f3f6f8;--bg2:#ffffff;--card:#ffffff;--card2:#e9eff3;--line:#dbe3e9;--line2:#c7d2da;--tx:#121b22;--mu:#52626e;--mu2:#74838e;
+  --a1:#0b6aa8;--a2:#a8650a;--a3:#0b6aa8;--ok:#1d8a58;--warn:#a8650a;--bad:#c4402f;--grad:#0b6aa8}
+.nav{background:rgba(255,255,255,.94)}
+.logo svg,.btn.pri,.sw.on::after{color:#fff}
+.btn.pri{background:var(--a1);color:#fff}
+.logo{background:var(--a1)}
+.sw.on::after{background:#fff}.app.sel .ck{color:#fff}
+.pill.game,.chip.v,.chip.y{color:#8a5208}
+.hero.live{border-left-color:var(--a2)}
+.toast{box-shadow:0 8px 24px -12px rgba(0,0,0,.25)}
+.chip{color:#34444f}
+.demo{color:#8a5208}
+}
+
+/* ===== ZPERFOMANCE v3: cobalt block + floating dock ===== */
+:root{--bg:#eceff7;--blk:#2a3cff;--card:#fff;--card2:#f0f2fa;--line:#dfe3f0;--line2:#cdd3e6;--tx:#0c1020;--mu:#586080;--mu2:#7b84a4;
+  --a1:#2a3cff;--a2:#ff5a2c;--a3:#2a3cff;--ok:#0f9d68;--warn:#d9730d;--bad:#e5384f;--grad:#2a3cff;--r:22px;--r2:14px;--dock:#0c1020}
+@media (prefers-color-scheme:dark){:root{--bg:#090b15;--blk:#1c2ad0;--card:#131729;--card2:#1b2038;--line:#252b47;--line2:#323a5c;--tx:#eef0fb;--mu:#9aa3c6;--mu2:#6d769c;
+  --a1:#8c98ff;--a2:#ff7a50;--a3:#8c98ff;--ok:#4fd8a0;--warn:#ffa24a;--bad:#ff7088;--grad:#8c98ff;--dock:#1b2038}}
+html,body{background:var(--bg)}
+body{font-weight:500;position:relative}
+body::before{content:"";position:absolute;left:0;right:0;top:0;height:min(330px,46vh);background:var(--blk);border-radius:0 0 36px 36px;z-index:0}
+.wrap{position:relative;z-index:1}
+.hdr{padding:10px 2px 22px}
+.logo{background:#fff;width:44px;height:44px;border-radius:14px}
+.logo svg{color:#2a3cff}
+.ttl h1{color:#fff;font-size:23px;font-weight:800;letter-spacing:-.035em}
+.ttl p{color:rgba(255,255,255,.78)}
+.hdr .pill,.hdr .hbtn{background:rgba(255,255,255,.16);border:0;color:#fff}
+.pill{background:var(--card2);color:var(--tx);border:0;border-radius:10px}
+.hbtn{border-radius:12px;color:#fff;width:40px;height:40px}
+.hdr .pill{border-radius:12px}
+.hdr .pill.on .dot{background:#9dffd0}
+.hdr .pill.game{background:var(--a2)}
+.hdr .pill.game .dot{background:#fff}
+.pill.on .dot{background:var(--ok)}
+.demo{background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.4);color:#fff}
+.card{border-radius:var(--r);border:0;padding:18px 18px 20px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+@media (prefers-color-scheme:dark){.card{border:1px solid var(--line);box-shadow:none}}
+.sec h2,.fld>.l,.pv h4{font-size:15px;font-weight:750;letter-spacing:-.015em}
+.hero.live{border:0;border-left:0;box-shadow:inset 5px 0 0 var(--a2)}
+.hero .lbl{color:var(--a2);font-size:13px;font-weight:700}
+.hero h3{font-size:26px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:4px 0 6px}
+.btn{height:46px;border-radius:14px;background:var(--card2);border:0;font-weight:700}
+.btn.pri{background:var(--a1);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0a0e33}}
+.btn.bad{background:rgba(229,56,79,.1);border:0}
+.btn.sm{height:36px;border-radius:11px}
+.qa{gap:10px}
+.qa button{border-radius:20px;border:0;padding:16px 4px 13px;font-weight:700;background:var(--card)}
+.qa .qi{width:42px;height:42px;border-radius:14px}
+.chip{border-radius:8px;border:0;background:var(--card2);color:var(--tx);font-weight:650}
+.chip.g{background:rgba(15,157,104,.13);color:var(--ok)}
+.chip.v,.chip.y{background:rgba(255,90,44,.13);color:var(--a2)}
+.tag{border-radius:6px}
+.sw{width:50px;height:30px;background:var(--line2);border:0}
+.sw::after{width:24px;height:24px;top:3px;left:3px;background:#fff}
+.sw.on{background:var(--a1)}.sw.on::after{left:23px;background:#fff}
+.seg button{border-radius:12px;border:0;background:var(--card2);color:var(--tx);font-weight:650;padding:9px 14px}
+.seg button.on{background:var(--a1);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#0a0e33}}
+.opt.on{background:rgba(42,60,255,.08);border-color:var(--a1)}
+.stat3 div{border:0;border-radius:16px;padding:13px}
+.stat3 b{font-size:28px;font-weight:800;letter-spacing:-.04em}
+.search{border-radius:14px;border:0;background:var(--card2);height:48px}
+.sheet{background:var(--bg);border-radius:30px 30px 0 0;border:0}
+.nav{left:12px;right:12px;bottom:calc(var(--bot) + 10px);border:0;border-radius:26px;padding:6px 6px;background:var(--dock);backdrop-filter:none;box-shadow:0 14px 30px -12px rgba(8,10,40,.5)}
+.nav button{color:rgba(255,255,255,.55);font-weight:650}
+.nav button.on{color:#fff}
+.nav .ni{width:54px;height:32px;border-radius:16px}
+.nav button.on .ni{background:var(--a2);color:#fff}
+.toasts{bottom:calc(var(--bot) + 100px)}
+.toast{border-radius:14px;background:var(--dock);color:#fff;border:0}
+.callout{border-radius:14px}
+
+/* ===== ZPERFOMANCE v4: kertas hangat + navigasi bawah ala Claude ===== */
+:root{--bg:#faf9f5;--card:#fff;--card2:#f2efe6;--line:#e8e4d8;--line2:#d9d4c4;--tx:#1f1e1c;--mu:#6b675d;--mu2:#8d887b;
+  --a1:#c6613f;--a2:#c6613f;--a3:#c6613f;--ok:#3f8660;--warn:#b9770e;--bad:#c0392b;--grad:#c6613f;--r:18px;--dock:#faf9f5}
+@media (prefers-color-scheme:dark){:root{--bg:#262624;--card:#30302e;--card2:#3a3936;--line:#42413d;--line2:#55534d;--tx:#f5f3ec;--mu:#b6b2a5;--mu2:#8d897d;
+  --a1:#e58a68;--a2:#e58a68;--a3:#e58a68;--ok:#7cc79b;--warn:#e9b25a;--bad:#ef7f72;--grad:#e58a68;--dock:#262624}}
+html,body{background:var(--bg);color:var(--tx)}
+body::before{display:none}
+body{font-weight:400}
+h1,h3,.hero h3,.sec h2,.vitals b{font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif}
+.hdr{padding:12px 2px 18px}
+.logo{background:var(--a1);width:42px;height:42px;border-radius:13px}
+.logo svg{color:#fff}
+.ttl h1{color:var(--tx);font-size:24px;font-weight:600;letter-spacing:-.02em}
+.ttl p{color:var(--mu)}
+.hdr .pill,.hdr .hbtn{background:var(--card);border:1px solid var(--line);color:var(--tx);backdrop-filter:none}
+.hdr .hbtn{color:var(--ok)}
+.hdr .pill.game{background:var(--a1);border-color:var(--a1);color:#fff}
+.hdr .pill.on .dot{background:var(--ok)}
+.demo{background:var(--card2);border:1px dashed var(--line2);color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:none;padding:18px}
+.sec h2,.fld>.l,.pv h4{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.hero h3{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.hero .lbl{color:var(--mu);font-weight:600}
+.hero.live{box-shadow:none;border-left:1px solid var(--line);border-top:3px solid var(--a1)}
+.hero.live .lbl{color:var(--a1)}
+.btn{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;font-weight:600}
+.btn.pri{background:var(--a1);border-color:var(--a1);color:#fff}
+.btn.bad{background:transparent;color:var(--bad);border-color:var(--line2)}
+.qa button{background:var(--card);border:1px solid var(--line);border-radius:16px;font-weight:600;color:var(--tx)}
+.qa .qi{background:var(--card2)!important;color:var(--a1)!important;border-radius:12px}
+.chip{background:var(--card2);color:var(--tx);border-radius:8px}
+.chip.g{background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
+.chip.v,.chip.y{background:color-mix(in srgb,var(--a1) 13%,transparent);color:var(--a1)}
+.pill{background:var(--card2);color:var(--tx)}
+.sw{background:var(--line2)}.sw.on{background:var(--a1)}
+.seg button{background:var(--card2);color:var(--tx);border-radius:10px}
+.seg button.on{background:var(--tx);color:var(--bg)}
+.opt.on{background:color-mix(in srgb,var(--a1) 8%,transparent);border-color:var(--a1)}
+.stat3 div{background:var(--card2);border-radius:14px}
+.search{background:var(--card2)}
+.sheet{background:var(--bg);border-radius:24px 24px 0 0}
+.toast{background:var(--tx);color:var(--bg);border-radius:12px}
+/* navigasi bawah: rata, garis tipis, ikon aktif tebal */
+.nav{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--dock);box-shadow:none;padding:6px 4px calc(var(--bot) + 4px)}
+.nav button{color:var(--mu2);font-weight:500;font-size:11px;gap:3px}
+.nav .ni{width:auto;height:28px;border-radius:0;background:none!important}
+.nav .ni svg{width:24px;height:24px;stroke-width:1.7}
+.nav button.on{color:var(--tx);font-weight:650}
+.nav button.on .ni svg{stroke-width:2.3}
+.nav button.on::before{content:"";position:absolute;top:-7px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--a1)}
+.nav button{position:relative}
+.toasts{bottom:calc(var(--bot) + 76px)}
+/* fitur baru */
+.profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prof{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--tx)}
+.prof b{font-size:14.5px;font-weight:650}.prof span{font-size:11.5px;color:var(--mu)}
+.prof.on{background:color-mix(in srgb,var(--a1) 10%,transparent);border-color:var(--a1)}.prof.on b{color:var(--a1)}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vitals>div{background:var(--card2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.vitals span{font-size:12px;color:var(--mu)}
+.vitals b{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.vitals small{font-size:14px;margin-left:2px;color:var(--mu)}
+.vitals i{font-style:normal;font-size:12px;color:var(--mu)}
+.vitals .warm b{color:var(--warn)}.vitals .hot b{color:var(--bad)}
+.ttl h1{font-size:21px;white-space:nowrap}
+.nav button.on .ni{color:var(--tx)}
+.nav button.on::before{left:50%;margin-left:-14px}
+.profiles{margin-bottom:10px}
+.vitals{margin-bottom:6px}
+
+/* ===== nav melayang ===== */
+.nav{left:14px;right:14px;bottom:calc(var(--bot) + 12px);padding:6px;border:1px solid var(--line);border-radius:28px;background:var(--card);box-shadow:0 10px 28px -10px rgba(40,30,20,.35),0 2px 6px -2px rgba(40,30,20,.12);backdrop-filter:none}
+@media (prefers-color-scheme:dark){.nav{background:var(--card2);border-color:var(--line2);box-shadow:0 12px 30px -10px rgba(0,0,0,.7)}}
+.nav button{border-radius:22px;padding:6px 0 5px}
+.nav button::before,.nav button.on::before{display:none}
+.nav .ni{width:52px;height:30px;border-radius:15px;background:none!important}
+.nav button.on .ni{background:color-mix(in srgb,var(--a1) 16%,transparent)!important;color:var(--a1)}
+.nav button.on{color:var(--a1)}
+.nav button.on .ni svg{stroke-width:2.1}
+.wrap{padding-bottom:calc(var(--bot) + 104px)}
+.toasts{bottom:calc(var(--bot) + 96px)}
+
+/* ===== fitur v1.6: RAM ring, statistik, aksen ===== */
+html[data-accent=blue]{--a1:#2f6fd6;--a2:#2f6fd6;--a3:#2f6fd6;--grad:#2f6fd6}
+html[data-accent=green]{--a1:#2e8b57;--a2:#2e8b57;--a3:#2e8b57;--grad:#2e8b57}
+html[data-accent=violet]{--a1:#7a52d6;--a2:#7a52d6;--a3:#7a52d6;--grad:#7a52d6}
+html[data-accent=rose]{--a1:#cc3f6e;--a2:#cc3f6e;--a3:#cc3f6e;--grad:#cc3f6e}
+@media (prefers-color-scheme:dark){
+html[data-accent=blue]{--a1:#7fa8f0;--a2:#7fa8f0;--a3:#7fa8f0;--grad:#7fa8f0}
+html[data-accent=green]{--a1:#6fcf97;--a2:#6fcf97;--a3:#6fcf97;--grad:#6fcf97}
+html[data-accent=violet]{--a1:#b49cf5;--a2:#b49cf5;--a3:#b49cf5;--grad:#b49cf5}
+html[data-accent=rose]{--a1:#f08aa9;--a2:#f08aa9;--a3:#f08aa9;--grad:#f08aa9}}
+.ramcard{display:flex;align-items:center;gap:18px}
+.ring{width:92px;height:92px;flex:none}
+.ring .rt{fill:none;stroke:var(--card2);stroke-width:9}
+.ring .rv{fill:none;stroke:var(--a1);stroke-width:9;stroke-linecap:round}
+.ring .rv.hi{stroke:var(--bad)}
+.ring text{fill:var(--tx);font:600 19px ui-serif,Georgia,serif}
+.ramcard .rl{font-size:12.5px;color:var(--mu)}
+.ramcard .rb{font:600 30px/1.15 ui-serif,Georgia,serif;letter-spacing:-.03em;margin:2px 0}
+.ramcard .rb small{font:500 14px system-ui,sans-serif;color:var(--mu);letter-spacing:0}
+.vitals.tri{grid-template-columns:repeat(3,1fr);margin-bottom:8px}
+.vitals.tri b{font-size:22px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatches{display:flex;gap:14px}
+.swt{width:38px;height:38px;border-radius:50%;background:var(--c);border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line2)}
+.swt.on{box-shadow:0 0 0 2.5px var(--tx)}
+/* v1.7 — Halus */
+.nav .in{grid-template-columns:repeat(6,1fr);gap:2px}
+.nav button{font-size:10.5px}
+.nav .ni{width:42px}
+.profiles.p3{grid-template-columns:repeat(3,1fr)}
+.fpsbig{display:flex;align-items:baseline;gap:6px;margin:2px 0 4px}
+.fpsbig b{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.fpsbig span{font-size:13px;color:var(--mu)}
+.fpsbar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin:8px 0 2px}
+.fpsbar i{display:block;height:100%;border-radius:99px;background:var(--a1);transition:width .5s}
+.fpsbar.bad i{background:var(--bad)}.fpsbar.mid i{background:var(--warn)}
+.vitals .good b{color:var(--ok)}
+.meter{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mu);margin-top:8px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite;flex:none}
+.rd{font-size:12px;color:var(--mu);margin-top:6px}
+.rd code{font-size:11.5px}
+</style>
+<script>(function(){try{var a=localStorage.getItem('zp_accent');if(a)document.documentElement.setAttribute('data-accent',a)}catch(e){}window.__setAccent=function(v){document.documentElement.setAttribute('data-accent',v);try{localStorage.setItem('zp_accent',v)}catch(e){}}})();</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+    <div class="ttl"><h1>ZPERFOMANCE</h1><p id="sub">Non-root • GrimFox</p></div>
+    <button class="hbtn" data-act="restore" aria-label="Pulihkan semua" title="Pulihkan semua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.500 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></button>
+    <div id="hdrPill" class="pill"><span class="dot"></span><span>…</span></div>
+  </header>
+  <div id="demo"></div>
+  <main id="main"></main>
+</div>
+
+<nav class="nav"><div class="in" id="nav"></div></nav>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet"><div class="grab"></div><div class="sh"><h3 id="shTitle"></h3><button class="btn sm" data-act="sheetClose">Tutup</button></div><div class="sb" id="shBody"></div><div class="sf" id="shFoot" hidden></div></section>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(() => {
+'use strict';
+/* ============================================================
+ *  ZPERFOMANCE — WebUI v1.1
+ *  Arsitektur sinkronisasi:
+ *   - SATU sumber kebenaran: snapshot `grimrf state` dari backend
+ *   - Semua perintah lewat ANTREAN serial (tidak ada tulis paralel)
+ *   - Mutasi: `grimrf --state <cmd>` -> backend balas hasil + snapshot baru
+ *   - Optimistic UI hanya sementara; snapshot backend selalu menang
+ *   - Sinkron ulang otomatis: polling, saat WebUI kembali terlihat, saat sheet ditutup
+ * ============================================================ */
+const MODID = 'grim_render_freeze_pro', VER = '1.7.0';
+const W = window;
+const hasKsu = () => !!(W.ksu && typeof W.ksu.exec === 'function');
+const hasGf = () => !!(W.Grimfox && typeof W.Grimfox.exec === 'function');
+const SAFEPATH = /^\/[A-Za-z0-9._\/-]+$/;
+const SAFEARG = /^[A-Za-z0-9._:,=-]*$/;
+
+/* ---------------- Bridge (ksu / Grimfox, async -> sync fallback) ---------------- */
+let seq = 0;
+const Bridge = {
+  mode: 'none', moddir: '', trace: [],
+  note(s) { this.trace.push(s); if (this.trace.length > 40) this.trace.shift(); },
+  _async(obj, cmd, ms) {
+    return new Promise(resolve => {
+      const cb = '__grimrf_cb' + (++seq) + '_' + Date.now();
+      let done = false, t = 0;
+      const fin = r => {
+        if (done) return; done = true; clearTimeout(t);
+        setTimeout(() => { try { delete W[cb]; } catch (e) { W[cb] = undefined; } }, 0);
+        resolve(r);
+      };
+      t = setTimeout(() => fin({ errno: -2, stdout: '', stderr: 'timeout ' + Math.round(ms / 1000) + ' dtk' }), ms);
+      W[cb] = (errno, stdout, stderr) => fin({ errno: Number(errno) || 0, stdout: stdout == null ? '' : String(stdout), stderr: stderr == null ? '' : String(stderr) });
+      try { obj.exec(cmd, '{}', cb); } catch (e) { fin({ errno: -1, stdout: '', stderr: String((e && e.message) || e) }); }
+    });
+  },
+  _sync(cmd) {
+    return new Promise(resolve => setTimeout(() => {
+      try {
+        if (this.mode === 'grimfox-sync') {
+          const o = JSON.parse(W.Grimfox.exec(cmd, '{}'));
+          resolve({ errno: Number(o.code != null ? o.code : o.errno) || 0, stdout: String(o.stdout || ''), stderr: String(o.stderr || '') });
+        } else {
+          const out = W.ksu.exec(cmd);
+          resolve({ errno: 0, stdout: out == null ? '' : String(out), stderr: '' });
+        }
+      } catch (e) { resolve({ errno: -1, stdout: '', stderr: String((e && e.message) || e) }); }
+    }, 16));
+  },
+  run(cmd, ms) {
+    ms = ms || 180000;
+    switch (this.mode) {
+      case 'ksu-async': return this._async(W.ksu, cmd, ms);
+      case 'grimfox-async': return this._async(W.Grimfox, cmd, ms);
+      case 'ksu-sync': case 'grimfox-sync': return this._sync(cmd);
+      case 'mock': return Mock.exec(cmd);
+    }
+    return Promise.resolve({ errno: -1, stdout: '', stderr: 'jembatan WebUI belum siap' });
+  },
+  async init() {
+    this.trace = []; this.mode = 'none'; this.moddir = '';
+    if (!hasKsu() && !hasGf()) { this.mode = 'mock'; this.moddir = '/mock/plugins/' + MODID; Mock.apps.forEach(a => { S.apps[a[0]] = { label: a[1] }; }); this.note('ksu/Grimfox tidak ada -> mode demo'); return true; }
+    this.note('API: ksu=' + hasKsu() + ' Grimfox=' + hasGf());
+    const PING = 'echo __GRF_PING__';
+    const okp = r => String(r.stdout || '').indexOf('__GRF_PING__') >= 0;
+    const modes = [];
+    if (hasKsu()) modes.push('ksu-async');
+    if (hasGf()) modes.push('grimfox-async');
+    if (hasKsu()) modes.push('ksu-sync');
+    if (hasGf()) modes.push('grimfox-sync');
+    for (const m of modes) {
+      this.mode = m;
+      const r = await this.run(PING, 6000);
+      this.note(m + ': errno=' + r.errno + (r.stderr ? ' err=' + r.stderr.trim().slice(0, 90) : '') + (okp(r) ? ' -> OK' : ' -> gagal'));
+      if (okp(r)) break;
+      this.mode = 'none';
+    }
+    if (this.mode === 'none') return false;
+    // cari folder plugin yang BENAR (moduleInfo -> $GRIMFOXDIR -> kandidat umum), lalu verifikasi
+    const cands = [];
+    try {
+      if (hasKsu() && typeof W.ksu.moduleInfo === 'function') {
+        const mi = JSON.parse(W.ksu.moduleInfo() || '{}');
+        if (mi && mi.moduleDir) cands.push(String(mi.moduleDir).replace(/\/+$/, ''));
+      }
+    } catch (e) { this.note('moduleInfo error: ' + e); }
+    const env = await this.run('printenv AXERONDIR || printenv GRIMFOXDIR', 6000);
+    const ad = String(env.stdout || '').trim().split('\n')[0];
+    this.note('GRIMFOXDIR=' + (ad || '(kosong)'));
+    if (ad) cands.push(ad + '/plugins/' + MODID);
+    cands.push('/data/user_de/0/com.android.shell/axeron/plugins/' + MODID, '/data/adb/axeron/plugins/' + MODID, '/data/user_de/0/com.android.shell/grimfox/plugins/' + MODID, '/data/adb/grimfox/plugins/' + MODID);
+    const seen = {};
+    for (const d of cands) {
+      if (seen[d] || !SAFEPATH.test(d)) continue; seen[d] = 1;
+      const r = await this.run("ls '" + d + "/scripts/grimrf.sh'", 6000);
+      const hit = String(r.stdout || '').indexOf('/scripts/grimrf.sh') >= 0;
+      this.note('cek ' + d + ' -> ' + (hit ? 'ada' : 'tidak ada'));
+      if (hit) { this.moddir = d; break; }
+    }
+    return !!this.moddir;
+  }
+};
+
+function grimrf(...args) {
+  for (const a of args) if (!SAFEARG.test(String(a))) return Promise.resolve({ errno: -1, stdout: 'ERR argumen tidak aman: ' + a, stderr: '' });
+  if (!Bridge.moddir) return Promise.resolve({ errno: -1, stdout: '', stderr: 'folder plugin tidak ditemukan' });
+  const long = /^(launch|preview|restore|session-stop|session-start|kill-bg|caps-refresh|doctor)$/.test(args[0] === '--state' ? args[1] : args[0]);
+  return Bridge.run("sh '" + Bridge.moddir + "/scripts/grimrf.sh' " + args.map(a => "'" + a + "'").join(' '), long ? 180000 : 30000);
+}
+function parseJSON(s) {
+  s = String(s || '').replace(/\r/g, '').trim();
+  if (!s) return null;
+  try { return JSON.parse(s); } catch (e) {}
+  const ls = s.split('\n');
+  for (let i = ls.length - 1; i >= 0; i--) { const t = ls[i].trim(); if (t[0] === '{' || t[0] === '[') { try { return JSON.parse(t); } catch (e) {} } }
+  return null;
+}
+function parseAct(r) {
+  const out = String(r.stdout || '').replace(/\r/g, '');
+  const k = out.indexOf('@@STATE@@');
+  const head = k >= 0 ? out.slice(0, k) : out;
+  const state = k >= 0 ? parseJSON(out.slice(k + 9)) : null;
+  const lines = head.split('\n').map(x => x.trim()).filter(Boolean);
+  const notes = lines.filter(l => l.indexOf('NOTE ') === 0).map(l => l.slice(5));
+  const errs = lines.filter(l => /^ERR\b/.test(l)).map(l => l.replace(/^ERR ?/, ''));
+  const oks = lines.filter(l => /^OK\b/.test(l)).map(l => l.replace(/^OK ?/, ''));
+  const ok = errs.length === 0 && (oks.length > 0 || (r.errno === 0 && !!state));
+  const errTxt = String(r.stderr || '').trim().split('\n').pop();
+  const msg = ok ? (oks[oks.length - 1] || '') : (errs[0] || errTxt || (r.errno ? 'Perintah gagal (errno ' + r.errno + ')' : 'Tidak ada respons dari backend'));
+  return { ok, msg, notes, state, raw: r };
+}
+
+/* ---------------- Antrean serial ---------------- */
+let chain = Promise.resolve(), pending = 0;
+function enqueue(fn) {
+  pending++;
+  const run = () => Promise.resolve().then(fn).finally(() => { pending--; });
+  const p = chain.then(run, run);
+  chain = p.catch(() => {});
+  return p;
+}
+
+/* ---------------- State ---------------- */
+const S = { ready: false, fatal: null, tab: 'home', caps: {}, cfg: {}, games: [], wl: [], st: {}, touch: {}, ping: {}, apps: {}, appList: null,
+  open: null, logTxt: '', tOff: 0, lastSync: 0, syncErr: 0, sig: '', busy: {} };
+const lblTried = {};
+const GAME_HINT = /(^com\.(tencent|mobile\.legends|mobilelegends|miHoYo|hoyoverse|HoYoverse|garena|dts\.freefire|activision|supercell|ea\.|gameloft|netease|roblox|kiloo|king\.|levelinfinite|riotgames|proximabeta|nexon|mojang|innersloth|YoStar|kurogame|square_enix|bandainamcoent|nianticlabs|playrix|outfit7|imangi|miniclip|rockstargames|vng\.|axlebolt|criticalforceentertainment|sega\.|ubisoft|blizzard|epicgames|zynga|halfbrick|moonton|pubg|krafton|unity3d|igg\.|lilithgame|habby|playtika|nintendo|netmarble|ncsoft|com2us|devsisters|fingersoft|ketchapp|voodoo|sybo|rovio|chess)|game|Game|games|\.gp\.|freefire|mlbb|genshin|honkai|pubg|codm)/;
+const looksGame = p => GAME_HINT.test(p);
+
+function applyState(d) {
+  if (!d || typeof d !== 'object' || !d.cfg || !d.status) return false;
+  S.st = d.status || {}; S.cfg = d.cfg || {}; S.games = Array.isArray(d.games) ? d.games : []; S.wl = Array.isArray(d.wl) ? d.wl : []; S.caps = d.caps || {}; S.touch = d.touch || {}; S.ping = d.ping || {};
+  S.tOff = Math.floor(Date.now() / 1000) - (Number(S.st.now) || Math.floor(Date.now() / 1000));
+  const wasReady = S.ready;
+  S.ready = true; S.fatal = null; S.lastSync = Date.now(); S.syncErr = 0;
+  const st = S.st;
+  const sig = JSON.stringify([st.daemon, st.session, st.leftover, st.hwui_prop, S.cfg, S.games, S.wl, S.caps, S.touch, S.ping]);
+  const changed = sig !== S.sig || !wasReady; S.sig = sig;
+  ensureLabels(S.games.map(g => g.pkg).concat(S.wl, st.session && st.session.game ? [st.session.game] : []));
+  return changed;
+}
+async function sync() {
+  const r = await enqueue(() => grimrf('state'));
+  const d = parseJSON(r.stdout);
+  if (!d || !d.cfg) {
+    S.syncErr++;
+    if (!S.ready) setFatal('Backend tidak merespons', 'Perintah <code>grimrf state</code> tidak mengembalikan data.', r);
+    else renderHeader();
+    return false;
+  }
+  if (pending > 0) return true;           // ada mutasi di antrean -> snapshot dia lebih baru
+  if (applyState(d)) render(); else { renderHeader(); renderFoot(); }
+  if (S.tab === 'home' || S.tab === 'smooth') await loadExtra();
+  return true;
+}
+async function loadExtra() {
+  const x = await enqueue(() => grimrf('extra')), e = parseJSON(x.stdout);
+  if (e && e.bat) { const k = JSON.stringify(e); if (k !== S.exSig) { S.exSig = k; S.extra = e; if (S.tab === 'home' || S.tab === 'smooth') render(); } }
+}
+function setFatal(title, html, r) {
+  const det = r ? ('errno=' + r.errno + '\nstdout: ' + String(r.stdout || '').slice(0, 600) + '\nstderr: ' + String(r.stderr || '').slice(0, 600)) : '';
+  S.fatal = { title, html, det };
+  render();
+}
+
+/* mutasi: optimistic -> antrean -> snapshot backend menang */
+async function mutate(args, o) {
+  o = o || {};
+  if (o.optimistic) { o.optimistic(); render(); }
+  if (o.busy) { S.busy[o.busy] = 1; render(); }
+  let r;
+  try { r = await enqueue(() => grimrf('--state', ...args)); }
+  finally { if (o.busy) delete S.busy[o.busy]; }
+  const res = parseAct(r);
+  if (pending === 0) {
+    if (res.state && applyState(res.state)) render();
+    else if (!res.state) await sync();
+    else render();
+  }
+  if (!o.quiet || !res.ok || res.notes.length) showRes(res, res.ok && o.okMsg ? o.okMsg(res) : '', o.quiet && res.ok);
+  return res;
+}
+
+/* ---------------- Ikon SVG ---------------- */
+const I = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  pad: '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>',
+  layers: '<path d="m12 2 10 6-10 6L2 8z"/><path d="m2 13 10 6 10-6"/>',
+  snow: '<path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 4l3 2 3-2M9 20l3-2 3 2M3 9.5l3.5.5L5 13M21 9.5l-3.5.5 1.5 3"/>',
+  term: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/>',
+  play: '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor" stroke="none"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  broom: '<path d="M14 4 9.5 8.5M7 10l7 7M3 21c3 0 6-1 8-3l-5-5c-2 2-3 5-3 8zM14.5 4.5l5 5L17 12l-5-5z"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',
+  warn: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  minus: '<path d="M5 12h14"/>',
+  wave: '<path d="M2 12c2.2-7 4.8-7 7 0s4.8 7 7 0c1.6-4.600 3.200-5 6-3"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+};
+const ic = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + I[n] + '</svg>';
+
+/* ---------------- Helper UI ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const on = v => String(v) === '1';
+const bz = k => S.busy[k] ? ' busy' : '';
+function label(p) {
+  const a = S.apps[p];
+  if (a && a.label) return a.label;
+  const seg = String(p).split('.').filter(x => !/^(com|org|net|id|app|android|mobile|client)$/i.test(x));
+  const s = (seg[seg.length - 1] || p).replace(/[_-]/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function hue(p) { let h = 0; for (const c of String(p)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+
+/* ikon app: ksu://icon -> ax://package.icon -> getPackagesIcons -> inisial (diingat per paket) */
+const ICON = {}, ICONDATA = {};
+function iconSrc(p) {
+  if (Bridge.mode === 'mock' || Bridge.mode === 'none') return '';
+  const st = ICON[p] || 0;
+  if (st === 0) return 'ksu://icon/' + p;
+  if (st === 1) return 'ax://package.icon/' + p;
+  if (st === 2) return ICONDATA[p] || '';
+  return '';
+}
+function iconData(p) {
+  try {
+    if (!hasKsu() || typeof W.ksu.getPackagesIcons !== 'function') return '';
+    const arr = JSON.parse(W.ksu.getPackagesIcons(JSON.stringify([p]), 96) || '[]');
+    const it = Array.isArray(arr) ? arr[0] : arr;
+    let v = it && (it.icon || it.iconBase64 || it.base64 || it.data || '');
+    if (v && v.indexOf('data:') !== 0) v = 'data:image/png;base64,' + v;
+    return v || '';
+  } catch (e) { return ''; }
+}
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (!t || t.tagName !== 'IMG' || !t.dataset || !t.dataset.ic) return;
+  const p = t.dataset.ic;
+  ICON[p] = (ICON[p] || 0) + 1;
+  if (ICON[p] === 1) { t.src = iconSrc(p); return; }
+  if (ICON[p] === 2) { const d = iconData(p); if (d) { ICONDATA[p] = d; t.src = d; return; } ICON[p] = 3; }
+  t.remove();
+}, true);
+function av(p, cls) {
+  const l = label(p);
+  const ini = esc((l.match(/[A-Za-z0-9]/g) || ['?']).slice(0, 2).join('').toUpperCase());
+  const src = iconSrc(p);
+  const img = src ? '<img data-ic="' + esc(p) + '" src="' + esc(src) + '" loading="lazy" alt="">' : '';
+  return '<span class="av ' + (cls || '') + '" style="--h:' + hue(p) + '">' + ini + img + '</span>';
+}
+function ensureLabels(pkgs) {
+  if (!hasKsu() || typeof W.ksu.getPackagesInfo !== 'function') return;
+  const miss = pkgs.filter(p => p && !S.apps[p] && !lblTried[p]);
+  if (!miss.length) return;
+  miss.forEach(p => { lblTried[p] = 1; });
+  setTimeout(() => {
+    try {
+      const info = JSON.parse(W.ksu.getPackagesInfo(JSON.stringify(miss)) || '[]') || [];
+      let n = 0;
+      info.forEach(i => { if (i && i.packageName && !i.error) { S.apps[i.packageName] = { label: i.appLabel || '', sys: !!i.isSystem }; n++; } });
+      if (n && S.ready) render();
+    } catch (e) {}
+  }, 0);
+}
+const recentToast = {};
+function toast(msg, type, ms) {
+  if (!msg) return;
+  const nowMs = Date.now();
+  if (recentToast[msg] && nowMs - recentToast[msg] < 8000 && type === 'note') return;   // jangan spam catatan yg sama
+  recentToast[msg] = nowMs;
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || 'ok'); el.textContent = msg;
+  $('#toasts').appendChild(el);
+  while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove();
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, ms || 2600);
+}
+function showRes(r, okMsg, onlyNotes) {
+  if (!onlyNotes) { if (r.ok) toast(okMsg || r.msg || 'Berhasil', 'ok'); else toast(r.msg, 'err', 4500); }
+  r.notes.forEach((n, i) => setTimeout(() => toast(n, 'note', 4500), 350 * (i + (onlyNotes ? 0 : 1))));
+}
+function fmtDur(s) { s = Math.max(0, s | 0); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function copyText(t, okMsg) {
+  const fb = () => {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(okMsg || 'Disalin'); } catch (x) { toast('Gagal menyalin', 'err'); }
+    ta.remove();
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast(okMsg || 'Disalin'), fb); else fb(); } catch (e) { fb(); }
+}
+
+/* ---------------- Sheet (dengan token generasi: hasil async lama tidak menimpa sheet baru) ---------------- */
+let sheetCleanup = null, sheetGen = 0;
+function runCleanup() { if (sheetCleanup) { const c = sheetCleanup; sheetCleanup = null; try { c(); } catch (e) {} } }
+const sheetOpen = () => $('#sheet').classList.contains('show');
+function openSheet(title, body, foot) {
+  runCleanup(); sheetGen++;
+  $('#shTitle').textContent = title; $('#shBody').innerHTML = body;
+  const f = $('#shFoot'); if (foot) { f.innerHTML = foot; f.hidden = false; } else { f.hidden = true; f.innerHTML = ''; }
+  $('#scrim').classList.add('show'); $('#sheet').classList.add('show'); $('#shBody').scrollTop = 0;
+  return sheetGen;
+}
+function closeSheet() {
+  if (!sheetOpen()) return;
+  $('#scrim').classList.remove('show'); $('#sheet').classList.remove('show');
+  sheetGen++; runCleanup();
+  if (S.ready) setTimeout(() => { if (pending === 0) sync(); }, 60);
+}
+const alive = g => g === sheetGen && sheetOpen();
+function confirmBox(title, html, okText, danger) {
+  return new Promise(res => {
+    openSheet(title, '<div class="callout ' + (danger ? 'bad' : 'warn') + '" style="margin-top:0">' + ic('warn') + '<div>' + html + '</div></div>',
+      '<button class="btn grow" data-cf="0">Batal</button><button class="btn grow ' + (danger ? 'bad' : 'pri') + '" data-cf="1">' + esc(okText || 'Lanjutkan') + '</button>');
+    let decided = false;
+    const foot = $('#shFoot');
+    const h = e => { const b = e.target.closest('[data-cf]'); if (!b) return; decided = true; const v = b.dataset.cf === '1'; closeSheet(); res(v); };
+    foot.addEventListener('click', h);
+    sheetCleanup = () => { foot.removeEventListener('click', h); if (!decided) res(false); };
+  });
+}
+
+/* ---------------- Daftar aplikasi ---------------- */
+async function loadApps() {
+  if (S.appList) return S.appList;
+  let pkgs = [];
+  if (Bridge.mode === 'mock') pkgs = Mock.apps.map(a => a[0]);
+  else {
+    try { if (hasKsu() && typeof W.ksu.listPackages === 'function') pkgs = JSON.parse(W.ksu.listPackages('user') || '[]') || []; } catch (e) { pkgs = []; }
+    if (!Array.isArray(pkgs) || !pkgs.length) {
+      const r = await enqueue(() => Bridge.run('cmd package list packages -3', 30000));
+      pkgs = String(r.stdout || '').split('\n').map(l => l.replace(/^package:/, '').trim()).filter(Boolean);
+    }
+    try {
+      if (hasKsu() && typeof W.ksu.getPackagesInfo === 'function' && pkgs.length) {
+        const info = JSON.parse(W.ksu.getPackagesInfo(JSON.stringify(pkgs)) || '[]') || [];
+        info.forEach(i => { if (i && i.packageName && !i.error) S.apps[i.packageName] = { label: i.appLabel || '', sys: !!i.isSystem }; });
+      }
+    } catch (e) {}
+  }
+  pkgs = pkgs.filter(p => /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/.test(p));
+  S.appList = pkgs.filter(p => p !== 'com.grimfox.manager').sort((a, b) => {
+    const g = (looksGame(b) ? 1 : 0) - (looksGame(a) ? 1 : 0);
+    return g || label(a).localeCompare(label(b));
+  });
+  return S.appList;
+}
+
+/* ---------------- Render ---------------- */
+const TABS = [['home', 'Beranda', 'home'], ['games', 'Game', 'pad'], ['smooth', 'Halus', 'wave'], ['render', 'Render', 'layers'], ['freeze', 'Freezer', 'snow'], ['log', 'Log', 'term']];
+const MODE_TXT = { soft: 'Soft', freezer: 'Freezer', suspend: 'Suspend', disable: 'Disable' };
+const DRV_TXT = { default: 'Driver default', angle: 'ANGLE', native: 'Driver sistem', game: 'Game Driver', prerelease: 'Prerelease' };
+const GM_TXT = { default: '', standard: 'Standar', performance: 'Performa', battery: 'Hemat' };
+const HWUI_TXT = { default: 'Default', skiagl: 'SkiaGL', skiavk: 'SkiaVK', opengl: 'OpenGL' };
+let lastNav = '', lastMain = '', lastTab = '';
+function renderNav() {
+  const h = TABS.map(([id, t, i]) => '<button data-act="tab" data-tab="' + id + '" class="' + (S.tab === id ? 'on' : '') + '"' + (S.ready ? '' : ' disabled') + '><span class="ni">' + ic(i) + '</span>' + t + '</button>').join('');
+  if (h !== lastNav) { $('#nav').innerHTML = h; lastNav = h; }
+}
+function renderHeader() {
+  const st = S.st || {}, s = st.session || {}, c = S.caps || {};
+  const p = $('#hdrPill');
+  let cls = 'pill', txt = 'Nonaktif';
+  if (S.fatal) { cls = 'pill bad'; txt = 'Gagal'; }
+  else if (!S.ready) { cls = 'pill ld'; txt = 'Memuat'; }
+  else if (S.syncErr >= 2) { cls = 'pill bad'; txt = 'Terputus'; }
+  else if (s.active) { cls = 'pill game'; txt = 'LIVE'; }
+  else if (st.daemon) { cls = 'pill on'; txt = 'Siaga'; }
+  else if (!on(S.cfg.auto_mode)) { cls = 'pill'; txt = 'Manual'; }
+  const ph = '<span class="dot"></span><span>' + txt + '</span>';
+  if (p.className !== cls) p.className = cls;
+  if (p.innerHTML !== ph) p.innerHTML = ph;
+  const sub = 'v' + (st.version || VER) + ' • ' + (c.release ? 'Android ' + c.release : 'GrimFox') + ' • ' + (S.fatal ? 'tidak terhubung' : S.ready ? (c.uid === '0' ? 'Root' : 'Non-root') : 'menghubungkan…');
+  if ($('#sub').textContent !== sub) $('#sub').textContent = sub;
+  const demo = Bridge.mode === 'mock' ? '<div class="demo">Mode demo — WebUI dibuka di luar GrimFox, semua data adalah simulasi.</div>' : '';
+  if ($('#demo').innerHTML !== demo) $('#demo').innerHTML = demo;
+}
+function renderFoot() {
+  const el = $('#syncInfo'); if (!el) return;
+  const t = S.lastSync ? new Date(S.lastSync) : null;
+  const p = n => String(n).padStart(2, '0');
+  el.className = 'sync' + (S.syncErr >= 2 ? ' bad' : '');
+  el.innerHTML = '<i></i>' + (S.syncErr >= 2 ? 'Sinkron gagal ' + S.syncErr + 'x' : t ? 'Sinkron ' + p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds()) : '');
+}
+function render() {
+  renderNav(); renderHeader();
+  const html = S.fatal ? vFatal() : !S.ready ? vLoading() : ({ home: vHome, games: vGames, smooth: vSmooth, render: vRender, freeze: vFreeze, log: vLog })[S.tab]();
+  if (html !== lastMain || S.tab !== lastTab) {
+    const fade = S.tab !== lastTab;
+    $('#main').innerHTML = '<div class="' + (fade ? 'fade' : '') + '">' + html + '</div>';
+    if (S.tab === 'log' && fade) { const l = $('#logBox'); if (l) l.scrollTop = l.scrollHeight; }
+    lastMain = html; lastTab = S.tab;
+  }
+  renderFoot(); tickTimer();
+}
+function vLoading() {
+  return '<div class="card"><div class="row"><span class="spin"></span><div class="grow"><div style="font-weight:700">Menghubungkan ke GrimFox…</div><div class="muted small">Memeriksa jembatan WebUI &amp; membaca status plugin</div></div></div>' +
+    (Bridge.trace.length ? '<pre class="trace">' + esc(Bridge.trace.join('\n')) + '</pre>' : '') + '</div>' +
+    '<div class="skel" style="height:150px"></div><div class="skel" style="height:84px"></div><div class="skel" style="height:190px"></div>';
+}
+function vFatal() {
+  const f = S.fatal;
+  return '<div class="card"><div class="callout bad" style="margin-top:0">' + ic('warn') + '<div><b>' + esc(f.title) + '</b><br>' + f.html + '</div></div>' +
+    '<div class="hint">Langkah umum: pastikan server GrimFox berjalan (Re-ignite), plugin aktif, lalu buka ulang WebUI. Jika tetap gagal, buka Diagnostik dan salin laporannya.</div>' +
+    '<pre class="trace">' + esc(Bridge.trace.join('\n') + (f.det ? '\n---\n' + f.det : '')) + '</pre>' +
+    '<div class="gap"></div><div class="row"><button class="btn pri grow" data-act="retry">' + ic('refresh') + ' Coba lagi</button><button class="btn grow" data-act="diag">' + ic('pulse') + ' Diagnostik</button></div></div>';
+}
+
+function vHome() {
+  const st = S.st || {}, s = st.session || {}, c = S.caps || {}, cfg = S.cfg;
+  let hero;
+  if (s.active) {
+    hero = '<div class="card hero live"><div class="row">' + av(s.game, 'lg') + '<div class="grow"><div class="lbl">● Sesi game aktif</div><h3>' + esc(label(s.game)) + '</h3><div class="timer" id="sessTimer"></div></div></div>' +
+      '<div class="chips"><span class="chip v">' + (s.frozen | 0) + ' app dibekukan</span>' + (st.ram_avail ? '<span class="chip g">RAM Bebas ' + st.ram_avail + ' MB' + (st.ram_freed > 0 ? ' (+' + st.ram_freed + ' MB)' : '') + '</span>' : '') + '<span class="chip">Mode ' + esc(MODE_TXT[s.mode] || s.mode || '-') + '</span>' + (st.hwui_prop ? '<span class="chip">HWUI ' + esc(st.hwui_prop) + '</span>' : '') + fpsChips() + '</div>' +
+      '<div class="gap"></div><button class="btn bad block' + bz('stop') + '" data-act="stop">' + ic('stop') + ' Akhiri sesi &amp; pulihkan semua</button></div>';
+  } else {
+    const playable = S.games.filter(g => g.installed !== false);
+    const q = playable.length ? '<div class="quick">' + playable.map(g => '<button class="' + bz('launch:' + g.pkg) + '" data-act="launch" data-pkg="' + esc(g.pkg) + '">' + av(g.pkg) + '<span class="n">' + esc(label(g.pkg)) + '</span></button>').join('') + '</div>' : '';
+    hero = '<div class="card hero"><div class="lbl" style="color:var(--mu)">Siap main</div><h3>' + (S.games.length ? 'Ketuk game untuk boost &amp; main' : 'Belum ada game dipilih') + '</h3>' +
+      '<div class="muted small">' + (S.games.length ? 'Fokus RAM &amp; CPU ke game: app background dibekukan, memori dikompresi, dipulihkan otomatis saat selesai.' : 'Tambahkan game di tab <b>Game</b>, lalu tekan Main atau biarkan deteksi otomatis bekerja.') + '</div>' +
+      q + (S.games.length ? '' : '<div class="gap"></div><button class="btn pri" data-act="addGame">' + ic('plus') + ' Tambah game</button>') + '</div>';
+  }
+  const left = st.leftover ? '<div class="callout bad" style="margin:0 0 12px">' + ic('warn') + '<div class="grow"><b>Ada aplikasi yang masih beku</b> tanpa sesi aktif (sisa sesi sebelumnya).<div class="gap"></div><button class="btn sm bad' + bz('restore') + '" data-act="restoreNow">' + ic('shield') + ' Pulihkan sekarang</button></div></div>' : '';
+  const auto = on(cfg.auto_mode);
+  const dPill = st.daemon ? '<span class="pill on"><span class="dot"></span>Daemon aktif</span>' : auto ? '<span class="pill bad"><span class="dot"></span>Daemon mati</span>' : '<span class="pill"><span class="dot"></span>Daemon tidur</span>';
+  const dNote = !st.daemon && auto ? '<div class="callout warn">' + ic('warn') + '<div class="grow">Deteksi otomatis aktif tetapi daemon tidak berjalan (biasanya karena server GrimFox di-restart).<div class="gap"></div><button class="btn sm' + bz('dstart') + '" data-act="dStart">' + ic('refresh') + ' Mulai ulang daemon</button></div></div>'
+    : !auto ? '<div class="hint">Deteksi otomatis mati: daemon hanya hidup selama sesi yang dimulai lewat tombol <b>Main</b>.</div>' : '';
+  const eng = '<div class="card"><div class="sec"><h2>Mesin</h2>' + dPill + '</div>' +
+    '<div class="li"><div class="grow"><div class="t">Deteksi game otomatis</div><div class="d">Mulai sesi saat game terdaftar dibuka, akhiri saat ditutup.</div></div><button class="sw ' + (auto ? 'on' : '') + '" data-act="tog" data-k="auto_mode" aria-label="Deteksi otomatis"></button></div>' +
+    '<div class="li"><div class="grow"><div class="t">Freeze aplikasi lain</div><div class="d">' + (on(cfg.freeze_enabled) ? 'Mode <b>' + esc(MODE_TXT[cfg.freeze_mode] || cfg.freeze_mode) + '</b> • ' + (cfg.freeze_scope === 'all' ? 'semua app user' : 'yang sedang berjalan') : 'Mati') + '</div></div><button class="sw ' + (on(cfg.freeze_enabled) ? 'on' : '') + '" data-act="tog" data-k="freeze_enabled" aria-label="Freeze"></button></div>' +
+    '<div class="li"><div class="grow"><div class="t">Renderer UI global</div><div class="d">' + esc(HWUI_TXT[cfg.hwui_renderer] || cfg.hwui_renderer) + ' • prop: <code>' + esc(st.hwui_prop || '(default)') + '</code></div></div><button class="btn sm" data-act="tab" data-tab="render">Atur</button></div>' +
+    dNote + '</div>';
+  const qa = '<div class="qa">' +
+    '<button class="' + bz('killbg') + '" data-act="killbg"><span class="qi" style="background:rgba(143,211,255,.12);color:var(--a3)">' + ic('broom') + '</span>Bersihkan RAM</button>' +
+    '<button class="' + bz('restore') + '" data-act="restore"><span class="qi" style="background:rgba(255,84,112,.12);color:#ff8da0">' + ic('shield') + '</span>Pulihkan ke awal</button>' +
+    '<button class="' + bz('reload') + '" data-act="reload"><span class="qi" style="background:rgba(242,184,75,.14);color:#f5cf7e">' + ic('refresh') + '</span>Sinkronkan</button>' +
+    '<button data-act="diag"><span class="qi" style="background:rgba(143,211,255,.12);color:var(--a1)">' + ic('pulse') + '</span>Diagnostik</button></div>';
+  const capPill = (ok, t) => '<span class="cap ' + (ok ? 'y' : '') + '">' + ic(ok ? 'check' : 'x') + t + '</span>';
+  const dev = '<div class="card"><div class="sec"><h2>Perangkat</h2><button class="btn sm' + bz('recaps') + '" data-act="recaps">' + ic('refresh') + ' Pindai</button></div>' +
+    '<dl class="kv"><dt>Model</dt><dd>' + esc(c.model || '-') + '</dd><dt>Android</dt><dd>' + esc(c.release || '?') + ' • SDK ' + esc(c.sdk || '?') + '</dd><dt>SoC</dt><dd>' + esc(c.soc || '-') + '</dd><dt>GPU</dt><dd>' + esc(c.gpu || '-') + '</dd><dt>Refresh</dt><dd>' + ((c.rates || []).length ? esc(c.rates.join(' / ')) + ' Hz' : '-') + '</dd><dt>Server</dt><dd>' + (c.uid === '0' ? 'Root' : 'Shell (ADB)') + '</dd></dl>' +
+    '<div class="caps">' + capPill(on(c.vulkan), 'Vulkan') + capPill(on(c.angle), 'ANGLE') + capPill(on(c.game_driver), 'Game Driver') + capPill(on(c.cmd_game), 'Game Mode') + capPill(on(c.game_set), 'Downscale/FPS') + capPill(on(c.freezer), 'Freezer') + capPill(on(c.suspend), 'Suspend') + capPill(on(c.fixed_perf), 'Fixed Perf') + '</div></div>';
+  return left + hero + qa + vRam() + vExtra() + eng + vTools() + dev + foot('CLI: <code>grimrf help</code> • Tombol Action GrimFox = pemulihan darurat');
+}
+function fpsChips() {
+  const f = S.extra && S.extra.fps; if (!f || !f.on) return '';
+  const g = f.guard ? '<span class="chip y">Thermal Guard 60 Hz</span>' : '';
+  if (!(f.cur > 0)) return g;
+  return '<span class="chip g">' + Math.round(f.cur) + ' FPS</span><span class="chip' + (f.jank >= 8 ? ' y' : '') + '">Jank ' + f.jank.toFixed(1) + '%</span>' + g;
+}
+function fmtDur(sec) { const m = Math.floor(sec / 60); return m >= 60 ? Math.floor(m / 60) + ' j ' + (m % 60) + ' m' : Math.max(m, 0) + ' menit'; }
+function vExtra() {
+  const e = S.extra; if (!e) return '';
+  const b = e.bat || {}, l = e.last || {};
+  const t = b.temp >= 0 ? b.temp / 10 : null, hot = t !== null && t >= 43, warm = t !== null && t >= 40;
+  const P = [['hemat', 'Hemat', 'Baterai awet'], ['seimbang', 'Seimbang', 'Harian'], ['maksimal', 'Maksimal', 'Performa penuh']];
+  const prof = '<div class="profiles">' + P.map(([id, n, d]) => '<button class="prof' + (e.profile === id ? ' on' : '') + bz('profile:' + id) + '" data-act="profile" data-v="' + id + '"><b>' + n + '</b><span>' + d + '</span></button>').join('') + '</div>';
+  const vit = '<div class="vitals">' +
+    '<div><span>Baterai</span><b>' + (b.level >= 0 ? b.level + '<small>%</small>' : '-') + '</b><i>' + (b.charging ? 'Mengisi daya' : 'Memakai baterai') + '</i></div>' +
+    '<div class="' + (hot ? 'hot' : warm ? 'warm' : '') + '"><span>Suhu</span><b>' + (t !== null ? t.toFixed(1) + '<small>°C</small>' : '-') + '</b><i>' + (hot ? 'Panas' : warm ? 'Hangat' : 'Normal') + '</i></div></div>';
+  const warn = hot ? '<div class="callout warn">' + ic('warn') + '<div class="grow">Suhu tinggi. Pilih profil <b>Hemat</b> atau istirahatkan HP sebentar.</div></div>' : '';
+  const last = l.game ? '<div class="li"><div class="grow"><div class="t">Sesi terakhir • ' + esc(label(l.game)) + '</div><div class="d">Main ' + fmtDur(l.dur) + ' • ' + l.n + ' app dipulihkan' + (l.fps > 0 ? ' • ' + l.fps.toFixed(0) + ' FPS' : '') + (l.at ? ' • ' + fmtDur(Math.max(0, (S.st && S.st.now ? S.st.now : Math.floor(Date.now() / 1000)) - l.at)) + ' lalu' : '') + '</div></div></div>' : '';
+  return '<div class="card"><div class="sec"><h2>Profil performa</h2></div>' + prof + '<div class="gap"></div>' + vit + warn + last + '</div>';
+}
+function fmtAgo(sec) { if (sec < 90) return 'baru saja'; const m = Math.floor(sec / 60); if (m < 60) return m + ' menit lalu'; const h = Math.floor(m / 60); return h < 24 ? h + ' jam lalu' : Math.floor(h / 24) + ' hari lalu'; }
+function vRam() {
+  const st = S.st || {}; if (!st.ram_total) return '';
+  const total = st.ram_total, avail = st.ram_avail || 0, used = Math.max(0, total - avail), pct = Math.min(100, Math.round(used * 100 / total));
+  const C = 2 * Math.PI * 36, hi = pct >= 88;
+  const gb = v => (v / 1024).toFixed(1);
+  return '<div class="card ramcard"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="36" class="rt"/><circle cx="46" cy="46" r="36" class="rv' + (hi ? ' hi' : '') + '" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle">' + pct + '%</text></svg>' +
+    '<div class="grow"><div class="rl">RAM terpakai</div><div class="rb">' + gb(used) + '<small> / ' + gb(total) + ' GB</small></div><div class="rl">' + avail + ' MB tersedia' + (st.ram_freed > 0 ? ' • +' + st.ram_freed + ' MB dibebaskan' : '') + '</div></div></div>';
+}
+function vTools() {
+  const e = S.extra || {}, H = (e.hist || []).slice().reverse();
+  const tot = H.reduce((a, h) => a + h.dur, 0);
+  const stats = '<div class="vitals tri"><div><span>Sesi</span><b>' + H.length + '</b></div><div><span>Total main</span><b>' + (H.length ? fmtDur(tot).replace(' menit', '<small>m</small>').replace(' j ', '<small>j</small> ') : '-') + '</b></div><div><span>Rata-rata</span><b>' + (H.length ? Math.round(tot / H.length / 60) + '<small>m</small>' : '-') + '</b></div></div>';
+  const now = S.st && S.st.now ? S.st.now : Math.floor(Date.now() / 1000);
+  const rows = H.slice(0, 4).map(h => '<div class="li"><div class="grow"><div class="t">' + esc(label(h.game)) + '</div><div class="d">' + fmtDur(h.dur) + ' • ' + h.n + ' app dipulihkan' + (h.fps > 0 ? ' • ' + h.fps.toFixed(0) + ' FPS, jank ' + h.jank.toFixed(1) + '%' : '') + '</div></div><span class="muted small">' + fmtAgo(Math.max(0, now - h.at)) + '</span></div>').join('');
+  const hist = '<div class="card"><div class="sec"><h2>Riwayat sesi</h2></div>' + (H.length ? stats + rows : '<div class="hint">Belum ada riwayat. Mulai game dari kartu di atas, ringkasannya muncul di sini setelah sesi selesai.</div>') + '</div>';
+  const bk = '<div class="card"><div class="sec"><h2>Cadangan pengaturan</h2></div><div class="muted small">Simpan daftar game, whitelist, dan semua pengaturan ke <code>/sdcard/ZPERFOMANCE</code>. Berguna saat ganti HP atau pasang ulang.</div><div class="gap"></div>' +
+    '<div class="row2"><button class="btn' + bz('backup') + '" data-act="backup">' + ic('shield') + ' Cadangkan</button><button class="btn' + bz('bkrestore') + '" data-act="bkrestore">' + ic('refresh') + ' Pulihkan</button></div></div>';
+  const cur = document.documentElement.getAttribute('data-accent') || 'terra';
+  const AC = [['terra', '#c6613f'], ['blue', '#2f6fd6'], ['green', '#2e8b57'], ['violet', '#7a52d6'], ['rose', '#cc3f6e']];
+  const ac = '<div class="card"><div class="sec"><h2>Warna aksen</h2></div><div class="swatches">' + AC.map(([k, c]) => '<button class="swt' + (cur === k ? ' on' : '') + '" data-act="accent" data-v="' + k + '" style="--c:' + c + '" aria-label="' + k + '"></button>').join('') + '</div></div>';
+  return hist + bk + ac;
+}
+function foot(extra) { return '<div class="foot">' + (extra ? extra + '<br>' : '') + '<span id="syncInfo" class="sync"></span></div>'; }
+
+function vGames() {
+  const c = S.caps || {}, st = S.st || {}, live = (st.session || {}).active ? st.session.game : '';
+  if (!S.games.length) return '<div class="card empty"><div class="ei">' + ic('pad') + '</div><h3>Belum ada game</h3><p>Pilih game yang ingin di-boost. Saat game dimainkan, semua aplikasi lain dibekukan.</p><button class="btn pri" data-act="addGame">' + ic('plus') + ' Tambah game</button></div>' + foot();
+  const sdk = +c.sdk || 0;
+  const seg = (pkg, f, cur, items) => '<div class="seg">' + items.map(([v, t, dis]) => '<button class="' + (cur === v ? 'on' : '') + '" ' + (dis ? 'disabled' : '') + ' data-act="gset" data-pkg="' + esc(pkg) + '" data-f="' + f + '" data-v="' + v + '">' + t + '</button>').join('') + '</div>';
+  const cards = S.games.map(g => {
+    const open = S.open === g.pkg, ni = g.installed === false;
+    const chips = [];
+    if (ni) chips.push('<span class="chip y">Tidak terpasang</span>');
+    if (g.driver !== 'default') chips.push('<span class="chip g">' + (DRV_TXT[g.driver] || g.driver) + '</span>');
+    if (GM_TXT[g.gmode]) chips.push('<span class="chip v">' + GM_TXT[g.gmode] + '</span>');
+    if (g.fps !== 'off') chips.push('<span class="chip">' + esc(g.fps) + ' FPS</span>');
+    if (g.hwui !== 'global') chips.push('<span class="chip y">UI ' + (HWUI_TXT[g.hwui] || g.hwui) + '</span>');
+    if (!chips.length) chips.push('<span class="chip">Profil default</span>');
+    const drvHint = { default: 'Mengikuti driver bawaan sistem.', angle: 'OpenGL ES diterjemahkan ke Vulkan lewat ANGLE. Bisa lebih stabil/halus di sebagian GPU, bisa juga lebih lambat — uji per game.', native: 'Paksa driver GL vendor (tanpa ANGLE / tanpa Game Driver).', game: 'Gunakan Game Driver yang dapat diperbarui (Samsung/Pixel/sebagian Snapdragon).', prerelease: 'Driver pra-rilis untuk developer — eksperimental.' }[g.driver] || '';
+    const lb = bz('launch:' + g.pkg);
+    const body = open ? '<div class="gb">' +
+      '<div class="fld"><div class="l">Driver grafis <small>berlaku saat game dibuka ulang</small></div>' +
+        seg(g.pkg, 'driver', g.driver, [['default', 'Default'], ['angle', 'ANGLE', sdk < 29], ['native', 'Driver sistem', sdk < 29], ['game', 'Game Driver', sdk < 29], ['prerelease', 'Prerelease', sdk < 29]]) +
+        '<div class="hint">' + drvHint + (g.driver === 'angle' && !on(c.angle) ? ' <span class="tag y">ANGLE tidak terdeteksi</span>' : '') + (g.driver === 'game' && !on(c.game_driver) ? ' <span class="tag y">Game Driver tidak terdeteksi</span>' : '') + '</div></div>' +
+      '<div class="fld"><div class="l">Game Mode <small>' + (on(c.cmd_game) ? 'Native Android 12+' : 'Universal Engine (<12)') + '</small></div>' +
+        seg(g.pkg, 'gmode', g.gmode, [['default', 'Default', false], ['standard', 'Standar', false], ['performance', 'Performa', false], ['battery', 'Hemat', false]]) + '</div>' +
+      (() => {
+        const hwRates = (c.rates && c.rates.length ? c.rates.slice().sort((a, b) => a - b) : [60]);
+        const maxHz = Math.max.apply(null, hwRates);
+        const fpsSet = new Set([30, 45].concat(hwRates).filter(v => v <= maxHz));
+        const fpsOpts = [['off', 'Bebas', false]].concat(Array.from(fpsSet).sort((a, b) => a - b).map(v => [String(v), String(v), false]));
+        return '<div class="fld"><div class="l">Kunci / Batas FPS <small>Layar HP: ' + hwRates.join(' / ') + ' Hz</small></div>' +
+          seg(g.pkg, 'fps', g.fps, fpsOpts) + '</div>';
+      })() +
+      '<div class="fld"><div class="l">Renderer UI per game <small>diterapkan via tombol Main</small></div>' +
+        seg(g.pkg, 'hwui', g.hwui, [['global', 'Ikuti global'], ['default', 'Default'], ['skiagl', 'SkiaGL'], ['skiavk', 'SkiaVK']]) + '</div>' +
+      '<div class="acts"><button class="btn pri sm' + lb + '" data-act="launch" data-pkg="' + esc(g.pkg) + '"' + (ni ? ' disabled' : '') + '>' + ic('play') + ' Main sekarang</button><button class="btn sm" data-act="preview" data-pkg="' + esc(g.pkg) + '">' + ic('eye') + ' Pratinjau freeze</button><button class="btn sm bad" data-act="gdel" data-pkg="' + esc(g.pkg) + '">' + ic('trash') + ' Hapus</button></div>' +
+    '</div>' : '';
+    return '<div class="gc ' + (open ? 'open ' : '') + (live === g.pkg ? 'live ' : '') + (ni ? 'ni' : '') + '"><div class="gh"><div class="row grow" data-act="gopen" data-pkg="' + esc(g.pkg) + '" style="cursor:pointer">' + av(g.pkg) + '<div class="grow"><div class="nm">' + esc(label(g.pkg)) + (live === g.pkg ? ' <span class="tag g">LIVE</span>' : '') + '</div><div class="pk">' + esc(g.pkg) + '</div><div class="chips">' + chips.join('') + '</div></div>' + ic('chev', 'chev') + '</div>' +
+      '<button class="btn pri sm' + lb + '" data-act="launch" data-pkg="' + esc(g.pkg) + '" aria-label="Main"' + (ni ? ' disabled' : '') + '>' + ic('play') + '</button></div>' + body + '</div>';
+  }).join('');
+  return '<div class="sec"><h2>Game saya • ' + S.games.length + '</h2><button class="btn sm" data-act="addGame">' + ic('plus') + ' Tambah</button></div>' + cards +
+    '<div class="callout">' + ic('info') + '<div>Tombol <b>Main</b> = terapkan profil → bekukan app lain → buka game. Dengan deteksi otomatis aktif, cukup buka game seperti biasa.</div></div>' + foot();
+}
+
+function vSmooth() {
+  const c = S.caps || {}, cfg = S.cfg, e = S.extra || {}, f = e.fps || {}, d = e.daily || {}, m = e.maint || {}, l = e.last || {};
+  const sdk = +c.sdk || 0, rates = (c.rates && c.rates.length ? c.rates : [60]), maxHz = Math.max.apply(null, rates), hiHz = maxHz > 60;
+  const st = S.st || {}, sess = (st.session || {}).active;
+  const segC = (k, items) => '<div class="seg">' + items.map(([v, t, dis]) => '<button class="' + (String(cfg[k]) === String(v) ? 'on' : '') + '" ' + (dis ? 'disabled' : '') + ' data-act="cfg" data-k="' + k + '" data-v="' + v + '">' + t + '</button>').join('') + '</div>';
+  const tg = (k, t, dsc, tag, dis) => '<div class="li"><div class="grow"><div class="t">' + t + (tag || '') + '</div><div class="d">' + dsc + '</div></div><button class="sw ' + (on(cfg[k]) ? 'on' : '') + ' ' + (dis ? 'dis' : '') + '" data-act="tog" data-k="' + k + '" aria-label="' + k + '"></button></div>';
+  const P = [['stock', 'Bawaan', 'Semua asli'], ['halus', 'Halus', 'Harian'], ['super', 'Super Halus', 'Paling responsif']];
+  const presets = '<div class="profiles p3">' + P.map(([id, n, dd]) => '<button class="prof' + (e.dpreset === id ? ' on' : '') + bz('dp:' + id) + '" data-act="dpreset" data-v="' + id + '"><b>' + n + '</b><span>' + dd + '</span></button>').join('') + '</div>';
+  const nz = x => (x && x !== 'null') ? x : 'bawaan';
+  const readout = d.hz ? '<div class="rd">Terbaca dari sistem: refresh peak / min <code>' + esc(String(d.hz).split('/').map(nz).join(' / ')) + '</code> • animasi <code>' + esc(nz(d.animnow)) + (d.animnow && d.animnow !== 'null' ? 'x' : '') + '</code> • tekan-lama <code>' + esc(nz(d.pressnow)) + (d.pressnow && d.pressnow !== 'null' ? ' ms' : '') + '</code></div>' : '';
+  const daily = '<div class="card"><div class="sec"><h2>Mode Halus Harian</h2><span class="sub">aktif terus, bukan hanya saat game</span></div>' + presets +
+    '<div class="fld"><div class="l">Refresh rate layar <small>' + rates.join(' / ') + ' Hz</small></div>' + segC('daily_refresh', [['off', 'Bawaan'], ['adaptive', 'Adaptif', !hiHz], ['max', 'Selalu ' + maxHz + ' Hz', !hiHz]]) +
+      '<div class="hint">' + (!hiHz ? 'Layar perangkat ini hanya 60 Hz.' : cfg.daily_refresh === 'max' ? 'Layar dikunci di ' + maxHz + ' Hz: paling halus, baterai lebih boros.' : cfg.daily_refresh === 'adaptive' ? 'Sistem boleh naik sampai ' + maxHz + ' Hz dan turun saat diam (hemat baterai).' : 'Mengikuti pengaturan ROM.') + '</div></div>' +
+    '<div class="fld"><div class="l">Kecepatan animasi sistem</div>' + segC('daily_anim', [['default', 'Bawaan'], ['0.75', '0.75x'], ['0.5', '0.5x'], ['0.25', '0.25x']]) + '<div class="hint">Angka kecil = transisi lebih cepat, terasa lebih sigap. Animasi tidak dimatikan supaya tetap mulus.</div></div>' +
+    '<div class="fld"><div class="l">Respons tekan-lama <small>long press</small></div>' + segC('daily_press', [['default', 'Bawaan'], ['300', '300 ms'], ['200', '200 ms']]) + '</div>' +
+    tg('daily_phantom', 'Perbaikan proses latar', 'Matikan batas phantom process (Android 12+): app berat/Termux tidak dibunuh mendadak, multitasking lebih stabil.', '<span class="tag b">A12+</span>', sdk < 31) +
+    readout +
+    '<div class="callout">' + ic('info') + '<div>Semua nilai asli dicatat dan dikembalikan dengan preset <b>Bawaan</b> atau saat plugin dihapus. Beberapa ROM (Samsung, Xiaomi, vivo) punya pengaturan refresh sendiri yang bisa menimpa nilai ini. Jika tidak berubah, atur juga di Pengaturan sistem.</div></div></div>';
+
+  const fpsNow = f.cur > 0 ? '<div class="fpsbig"><b>' + Math.round(f.cur) + '</b><span>FPS • ' + f.avg.toFixed(1) + ' ms/frame</span></div>' +
+      '<div class="fpsbar ' + (f.jank >= 12 ? 'bad' : f.jank >= 6 ? 'mid' : '') + '"><i style="width:' + Math.min(100, Math.round(f.cur * 100 / Math.max(maxHz, 60))) + '%"></i></div>' +
+      '<div class="vitals tri" style="margin-top:10px"><div class="' + (f.jank >= 12 ? 'hot' : f.jank >= 6 ? 'warm' : 'good') + '"><span>Jank</span><b>' + f.jank.toFixed(1) + '<small>%</small></b></div><div><span>Frame 99%</span><b>' + f.p99.toFixed(0) + '<small>ms</small></b></div><div><span>1% low</span><b>' + (f.p99 > 0 ? Math.round(1000 / f.p99) : '-') + '<small>fps</small></b></div></div>'
+    : '<div class="muted small">' + (sess ? 'Menunggu frame dari game…' : 'Mulai game (tombol Main atau deteksi otomatis) untuk melihat FPS live di sini.') + '</div>';
+  const lastRow = l.game && l.fps > 0 ? '<div class="li" style="margin-top:10px"><div class="grow"><div class="t">Sesi terakhir • ' + esc(label(l.game)) + '</div><div class="d">Rata-rata ' + l.fps.toFixed(1) + ' FPS • 1% low ' + l.low.toFixed(0) + ' FPS • jank ' + l.jank.toFixed(1) + '%</div></div></div>' : '';
+  const hot = e.bat && e.bat.temp >= 0 ? e.bat.temp / 10 : null;
+  const gaming = '<div class="card"><div class="sec"><h2>Gaming Halus</h2><span class="sub">dipulihkan otomatis setelah sesi</span></div>' +
+    (on(cfg.fps_monitor) ? '<div class="meter"><span class="live-dot"></span>Monitor FPS aktif' + (hot !== null ? ' • suhu baterai ' + hot.toFixed(1) + '°C' : '') + '</div>' : '') + fpsNow + lastRow +
+    '<div style="height:6px"></div>' +
+    tg('fps_monitor', 'Monitor FPS &amp; jank', 'Baca frame nyata game dari SurfaceFlinger tiap beberapa detik. Ringan; hasil tercatat di riwayat.', '<span class="tag g">Live</span>') +
+    tg('no_headsup', 'Blokir popup heads-up', 'Notifikasi tidak melayang di atas game (penyebab frame drop &amp; game ter-minimize).', '<span class="tag g">Fokus</span>') +
+    tg('wifi_lowlat', 'Wi-Fi mode latensi rendah', 'Minta Wi-Fi tidak masuk power-save selama main (ping lebih stabil). Butuh dukungan ROM.', '<span class="tag b">A11+</span>', sdk < 30) +
+    tg('thermal_guard', 'Thermal Guard', 'Saat HP panas, kunci refresh ke 60 Hz agar FPS stabil dan tidak anjlok karena throttling; kembali normal setelah dingin.', '<span class="tag y">Stabil</span>', !hiHz) +
+    (on(cfg.thermal_guard) && hiHz ? '<div class="fld" style="margin-top:6px"><div class="l">Aktif di suhu baterai ≥</div>' + segC('thermal_temp', [[40, '40°C'], [42, '42°C'], [44, '44°C'], [46, '46°C']]) + (f.guard ? '<div class="callout warn">' + ic('warn') + '<div>Thermal Guard sedang aktif: refresh dikunci 60 Hz sampai suhu turun.</div></div>' : '') + '</div>' : '') +
+    '<div class="callout">' + ic('info') + '<div>Kunci refresh &amp; batas FPS per game ada di tab <b>Game</b>. Profil <b>Maksimal</b> di Beranda otomatis menyalakan Thermal Guard &amp; Wi-Fi latensi rendah.</div></div></div>';
+
+  const run = m.state === 'running';
+  const stepTxt = { cache: 'Membersihkan cache…', trim: 'TRIM penyimpanan…', dexopt: 'Mengoptimasi aplikasi (dexopt)…' }[m.step] || 'Berjalan…';
+  const freed = m.state === 'done' && m.after - m.before;
+  const ago = m.last ? fmtAgo(Math.max(0, ((S.st && S.st.now) || Math.floor(Date.now() / 1000)) - m.last)) : '';
+  const maint = '<div class="card"><div class="sec"><h2>Perawatan</h2><span class="sub">cache • TRIM • dexopt</span></div>' +
+    (run ? '<div class="row"><span class="spin"></span><div class="grow"><div style="font-weight:700">' + stepTxt + '</div><div class="muted small">Berjalan di latar belakang, aman ditinggal. Sebaiknya sambil mengisi daya.</div></div></div><div class="gap"></div><button class="btn bad block' + bz('mtstop') + '" data-act="maintstop">' + ic('stop') + ' Hentikan</button>' :
+      '<div class="muted small">' + (m.state === 'done' ? 'Terakhir selesai ' + ago + (freed > 0 ? ' • ruang kosong +' + freed + ' MB' : '') + '.' : m.state === 'stopped' ? 'Perawatan terakhir terhenti sebelum selesai.' : 'Rutin dijalankan membantu app terasa tetap ngebut: cache bersih, penyimpanan di-TRIM, kode app dioptimasi ulang.') + '</div><div class="gap"></div>' +
+      '<div class="row2"><button class="btn' + bz('mt:trim') + '" data-act="maint" data-v="trim"' + (sess ? ' disabled' : '') + '>' + ic('broom') + ' Cache &amp; TRIM</button><button class="btn' + bz('mt:dexopt') + '" data-act="maint" data-v="dexopt"' + (sess ? ' disabled' : '') + '>' + ic('bolt') + ' Optimasi app</button></div>' +
+      '<div class="gap"></div><button class="btn pri block' + bz('mt:all') + '" data-act="maint" data-v="all"' + (sess ? ' disabled' : '') + '>' + ic('refresh') + ' Jalankan semua</button>') +
+    '<div class="li" style="margin-top:12px"><div class="grow"><div class="t">Otomatis tiap hari</div><div class="d">Jalan sendiri saat layar mati &amp; HP mengisi daya, maksimal sekali per 24 jam. Daemon tetap hidup (ringan).</div></div><button class="sw ' + (on(cfg.daily_maint) ? 'on' : '') + '" data-act="tog" data-k="daily_maint" aria-label="daily_maint"></button></div>' +
+    '<div class="hint">Optimasi app memakai <code>compile -m speed-profile</code> (aman, bisa beberapa menit dan memakai CPU/baterai).</div></div>';
+  return daily + gaming + maint + foot();
+}
+
+function vRender() {
+  const c = S.caps || {}, cfg = S.cfg, st = S.st || {}, sdk = +c.sdk || 0, sess = (st.session || {}).active;
+  const opt = (v, t, d, tag, dis) => '<button class="opt ' + (cfg.hwui_renderer === v ? 'on' : '') + '" ' + (dis ? 'disabled' : '') + ' data-act="cfg" data-k="hwui_renderer" data-v="' + v + '"><div class="ot">' + t + (tag || '') + '</div><div class="od">' + d + '</div></button>';
+  const want = cfg.hwui_renderer === 'default' ? '' : cfg.hwui_renderer;
+  const mismatch = !sess && (st.hwui_prop || '') !== want;
+  const hw = '<div class="card"><div class="sec"><h2>Renderer UI global (HWUI)</h2></div>' +
+    '<div class="opts">' +
+      opt('default', 'Default', 'Ikuti pengaturan pabrik ROM.') +
+      opt('skiagl', 'OpenGL', 'SkiaGL — paling kompatibel &amp; stabil.', '<span class="tag b">GL</span>') +
+      opt('skiavk', 'Vulkan', 'SkiaVK — overhead CPU lebih rendah di GPU modern.', '<span class="tag g">VK</span>', !on(c.vulkan)) +
+      opt('opengl', 'OpenGL Legacy', 'Pipeline lama, hanya Android 9 ke bawah.', '', sdk > 28) +
+    '</div>' +
+    '<div class="prop">debug.hwui.renderer = <b>' + esc(st.hwui_prop || '(kosong / default)') + '</b>' + (sess ? ' <span class="tag y">dikendalikan sesi game</span>' : mismatch ? ' <span class="tag r">belum sesuai</span>' : ' <span class="tag g">sesuai</span>') + '</div>' +
+    (mismatch ? '<div class="callout bad">' + ic('warn') + '<div class="grow">Nilai sistem berbeda dari pilihan. Sistem mungkin menolak setprop atau prop diubah aplikasi lain.<div class="gap"></div><button class="btn sm' + bz('apply') + '" data-act="applyRender">Terapkan ulang</button></div></div>' : '') +
+    '<div class="callout">' + ic('info') + '<div>Berlaku untuk aplikasi yang <b>dibuka setelah</b> diubah. Renderer HWUI mengatur UI aplikasi (menu &amp; overlay game). Untuk mengganti backend grafis game OpenGL, pakai <b>ANGLE</b> di profil game. Jika muncul glitch, kembali ke Default.</div></div></div>';
+  const tg = (k, t, d, tag, dis) => '<div class="li"><div class="grow"><div class="t">' + t + (tag || '') + '</div><div class="d">' + d + '</div></div><button class="sw ' + (on(cfg[k]) ? 'on' : '') + ' ' + (dis ? 'dis' : '') + '" data-act="tog" data-k="' + k + '" aria-label="' + k + '"></button></div>';
+  const rates = (c.rates && c.rates.length ? c.rates : [60]);
+  const segC = (k, items) => '<div class="seg">' + items.map(([v, t]) => '<button class="' + (String(cfg[k]) === String(v) ? 'on' : '') + '" data-act="cfg" data-k="' + k + '" data-v="' + v + '">' + t + '</button>').join('') + '</div>';
+  const tw = '<div class="card"><div class="sec"><h2>Tweak sesi game</h2><span class="sub">dipulihkan otomatis</span></div>' +
+    tg('kill_bg', 'Bersihkan background saat mulai', 'am kill-all — buang proses cache sebelum game berjalan.', '<span class="tag g">RAM</span>') +
+    tg('no_battery_saver', 'Matikan Battery Saver', 'Battery Saver membatasi CPU/GPU; dinyalakan lagi setelah sesi.', '<span class="tag g">FPS</span>') +
+    tg('fixed_perf', 'Fixed Performance Mode', 'Clock stabil (anti naik-turun) jika HAL device mendukung.', '<span class="tag g">Stabil</span>', !on(c.fixed_perf)) +
+    tg('dnd', 'Jangan Ganggu', 'Aktifkan DND prioritas selama bermain.', '<span class="tag b">Fokus</span>') +
+    tg('hw_overlay_off', 'Komposisi GPU (HW overlay off)', 'Bisa atasi flicker/tearing, tetapi menambah beban GPU.', '<span class="tag y">Stabilitas</span>') +
+    tg('msaa', 'Paksa 4x MSAA', 'Tepi lebih halus di game OpenGL ES 2; beban GPU naik. Efektif via tombol Main.', '<span class="tag y">Kualitas</span>') +
+    tg('notify', 'Notifikasi status sesi', 'Tampilkan notifikasi saat sesi mulai/selesai.') +
+    '<div class="fld"><div class="l">Kunci refresh rate</div>' + segC('refresh_lock', [[0, 'Off']].concat(rates.map(r => [r, r + ' Hz']))) + '</div>' +
+    '<div class="fld"><div class="l">Animasi sistem</div>' + segC('anim_scale', [['default', 'Default'], ['0.5', '0.5x'], ['0.25', '0.25x'], ['0', 'Mati']]) + '</div>' +
+    (sess ? '<div class="callout warn">' + ic('info') + '<div>Sesi sedang berjalan: perubahan tweak berlaku pada sesi berikutnya.</div></div>' : '') + '</div>';
+  return hw + tw + foot();
+}
+
+function vFreeze() {
+  const c = S.caps || {}, cfg = S.cfg, sdk = +c.sdk || 0;
+  const mode = (v, t, d, tag, dis) => '<button class="opt ' + (cfg.freeze_mode === v ? 'on' : '') + '" ' + (dis ? 'disabled' : '') + ' data-act="mode" data-v="' + v + '"><div class="ot">' + t + tag + '</div><div class="od">' + d + '</div></button>';
+  const segC = (k, items) => '<div class="seg">' + items.map(([v, t]) => '<button class="' + (String(cfg[k]) === String(v) ? 'on' : '') + '" data-act="cfg" data-k="' + k + '" data-v="' + v + '">' + t + '</button>').join('') + '</div>';
+  const wl = S.wl.length ? '<div class="wl">' + S.wl.map(p => '<div class="wli">' + av(p) + '<span>' + esc(label(p)) + '</span><button data-act="wldel" data-pkg="' + esc(p) + '" aria-label="hapus">' + ic('x') + '</button></div>').join('') + '</div>' : '<div class="muted small">Belum ada. Tambahkan app yang harus tetap hidup saat main (musik, Discord, VPN…).</div>';
+  return '<div class="card"><div class="li" style="padding-top:0"><div class="grow"><div class="t">Bekukan aplikasi selain game</div><div class="d">Semua app user dibekukan saat sesi game, kecuali game, whitelist &amp; app penting.</div></div><button class="sw ' + (on(cfg.freeze_enabled) ? 'on' : '') + '" data-act="tog" data-k="freeze_enabled" aria-label="freeze_enabled"></button></div></div>' +
+  '<div class="card"><div class="sec"><h2>Metode freeze</h2></div><div class="opts one">' +
+    mode('soft', 'Soft Freeze', 'Force-stop + blokir jalan di background (appops). Ikon &amp; widget aman, notifikasi tertunda.', '<span class="tag g">Rekomendasi</span>') +
+    mode('freezer', 'Cgroup Freezer', 'Proses dibekukan di RAM (CPU 0%), lanjut instan saat dipulihkan. Hanya app yang sedang berjalan.', '<span class="tag b">Android 14+</span>', !on(c.freezer)) +
+    mode('suspend', 'Suspend', 'App dijeda sistem: ikon abu-abu, tidak bisa jalan, notifikasi disembunyikan.', '<span class="tag y">Kuat</span>', sdk < 28) +
+    mode('disable', 'Disable', 'pm disable-user. Paling keras — dapat menghapus ikon home/widget &amp; membatalkan alarm.', '<span class="tag r">Ekstrem</span>') +
+  '</div>' +
+  '<div class="fld"><div class="l">Cakupan</div>' + segC('freeze_scope', [['running', 'Hanya yang berjalan'], ['all', 'Semua app user']]) + '<div class="hint">' + (cfg.freeze_scope === 'all' ? 'Semua app user dikunci sejak awal (lebih tuntas, mulai sesi sedikit lebih lama).' : 'Cepat: hanya app yang sedang hidup; watchdog membekukan yang bangun belakangan.') + '</div></div>' +
+  '<div class="li" style="margin-top:12px"><div class="grow"><div class="t">Watchdog</div><div class="d">Setiap ±15 detik bekukan lagi app yang hidup kembali saat sesi.</div></div><button class="sw ' + (on(cfg.watchdog) ? 'on' : '') + '" data-act="tog" data-k="watchdog" aria-label="watchdog"></button></div>' +
+  '<div class="li"><div class="grow"><div class="t">Lindungi listener notifikasi</div><div class="d">Jangan bekukan app smartwatch / pembaca notifikasi.</div></div><button class="sw ' + (on(cfg.protect_listeners) ? 'on' : '') + '" data-act="tog" data-k="protect_listeners" aria-label="protect_listeners"></button></div>' +
+  '<div class="fld"><div class="l">Toleransi keluar game <small>sebelum app dipulihkan</small></div>' + segC('grace_sec', [[10, '10 dtk'], [20, '20 dtk'], [30, '30 dtk'], [60, '1 mnt'], [120, '2 mnt']]) + '</div>' +
+  '<div class="fld"><div class="l">Interval deteksi</div>' + segC('poll_sec', [[2, '2 dtk'], [3, '3 dtk'], [5, '5 dtk'], [8, '8 dtk']]) + '</div></div>' +
+  '<div class="card"><div class="sec"><h2>Whitelist • ' + S.wl.length + '</h2><button class="btn sm" data-act="wladd">' + ic('plus') + ' Tambah</button></div>' + wl +
+    '<div class="fld"><div class="l">Selalu dilindungi otomatis</div><div class="plist">' + ['Game yang sedang dimainkan', 'Launcher, keyboard aktif, layanan aksesibilitas', 'Dialer, SMS, asisten &amp; autofill default', 'Admin perangkat, VPN always-on, live wallpaper', 'GrimFox &amp; Shizuku', 'Aplikasi sistem (tidak pernah disentuh)'].map(t => '<div>' + ic('check') + t + '</div>').join('') + '</div></div>' +
+    '<div class="gap"></div><button class="btn block" data-act="preview">' + ic('eye') + ' Pratinjau app yang dibekukan</button></div>' + foot();
+}
+
+function colorLog(t) {
+  return esc(t).split('\n').map(l => /WARN|gagal|ERR|ditolak/.test(l) ? '<span class="e">' + l + '</span>' : /SESSION\] MULAI/.test(l) ? '<span class="s">' + l + '</span>' : /FREEZE|RESTORE/.test(l) ? '<span class="f">' + l + '</span>' : /DAEMON|BOOT/.test(l) ? '<span class="w">' + l + '</span>' : l).join('\n');
+}
+function vLog() {
+  return '<div class="card"><div class="sec"><h2>Log mesin</h2><div class="row"><button class="btn sm" data-act="logcopy" aria-label="salin">' + ic('copy') + '</button><button class="btn sm" data-act="logclear" aria-label="hapus">' + ic('trash') + '</button><button class="btn sm' + bz('logref') + '" data-act="logref" aria-label="muat ulang">' + ic('refresh') + '</button></div></div>' +
+    '<pre class="log" id="logBox">' + (S.logTxt ? colorLog(S.logTxt) : '<span class="muted">Memuat…</span>') + '</pre></div>' +
+    '<button class="btn block" data-act="diag">' + ic('pulse') + ' Jalankan diagnostik</button>' +
+    foot('Data: <code>' + esc((S.caps || {}).data || '') + '</code><br>Plugin: <code>' + esc(Bridge.moddir) + '</code> • jembatan <code>' + esc(Bridge.mode) + '</code><br>ZPERFOMANCE v' + esc((S.st || {}).version || VER));
+}
+
+function tickTimer() {
+  const el = $('#sessTimer'); const s = (S.st || {}).session;
+  if (!el || !s || !s.active) return;
+  el.textContent = 'Berjalan ' + fmtDur(Math.floor(Date.now() / 1000) - S.tOff - (Number(s.started) || 0));
+}
+setInterval(tickTimer, 1000);
+
+/* ---------------- Picker aplikasi ---------------- */
+async function pickApps(o) {
+  const g = openSheet(o.title, '<input class="search" id="pkQ" placeholder="Cari aplikasi atau nama paket…" autocomplete="off"><div id="pkList" style="margin-top:8px"><div class="muted small" style="padding:20px;text-align:center">Memuat daftar aplikasi…</div></div>',
+    o.multi ? '<button class="btn grow" data-act="sheetClose">Batal</button><button class="btn pri grow" id="pkOk">Tambahkan</button>' : '');
+  const all = await loadApps();
+  if (!alive(g)) return;
+  const list = all.filter(p => !o.exclude.has(p));
+  const sel = new Set();
+  const qi = $('#pkQ'), pl = $('#pkList'), okb = $('#pkOk');
+  const upd = () => { if (okb) okb.textContent = sel.size ? 'Tambahkan (' + sel.size + ')' : 'Tambahkan'; };
+  const draw = () => {
+    const q = (qi.value || '').toLowerCase().trim();
+    const items = list.filter(p => !q || p.toLowerCase().indexOf(q) >= 0 || label(p).toLowerCase().indexOf(q) >= 0).slice(0, 300);
+    pl.innerHTML = items.length ? items.map(p => '<button class="app ' + (sel.has(p) ? 'sel' : '') + '" data-pk="' + esc(p) + '">' + av(p, 'sm') + '<div class="grow"><div class="t">' + esc(label(p)) + (looksGame(p) ? ' <span class="tag" style="background:rgba(242,184,75,.14);color:#f5cf7e">GAME?</span>' : '') + '</div><div class="p">' + esc(p) + '</div></div>' + (o.multi ? '<span class="ck">' + ic('check') + '</span>' : '') + '</button>').join('')
+      : '<div class="muted small" style="padding:20px;text-align:center">' + (list.length ? 'Tidak ada hasil.' : 'Daftar aplikasi kosong — cek Diagnostik.') + '</div>';
+    upd();
+  };
+  draw();
+  qi.addEventListener('input', draw);
+  const lh = e => {
+    const b = e.target.closest('[data-pk]'); if (!b) return;
+    const p = b.dataset.pk;
+    if (!o.multi) { closeSheet(); o.onDone([p]); return; }
+    if (sel.has(p)) sel.delete(p); else sel.add(p);
+    b.classList.toggle('sel'); upd();
+  };
+  pl.addEventListener('click', lh);
+  const oh = () => { const a = Array.from(sel); closeSheet(); if (a.length) o.onDone(a); };
+  if (okb) okb.addEventListener('click', oh);
+  sheetCleanup = () => { qi.removeEventListener('input', draw); pl.removeEventListener('click', lh); if (okb) okb.removeEventListener('click', oh); };
+}
+
+async function showPreview(pkg) {
+  const g = openSheet('Pratinjau freeze', '<div class="row" style="padding:24px;justify-content:center"><span class="spin"></span><span class="muted small">Menganalisis aplikasi…</span></div>');
+  if (!pkg && S.games[0]) pkg = S.games[0].pkg;
+  const r = await enqueue(() => grimrf('preview', pkg || 'grimrf.preview.none'));
+  const d = parseJSON(r.stdout);
+  if (!alive(g)) return;
+  if (!d || !Array.isArray(d.targets)) { $('#shBody').innerHTML = '<div class="callout bad" style="margin-top:0">' + ic('warn') + '<div>Gagal memuat pratinjau.<br><code>' + esc(String(r.stderr || r.stdout || '').slice(0, 300)) + '</code></div></div>'; return; }
+  const run = {}; d.running.forEach(p => { run[p] = 1; });
+  ensureLabels(d.targets.concat(d.protected.map(x => x.pkg)));
+  const rows = arr => arr.map(p => '<div class="app" style="pointer-events:none">' + av(p, 'sm') + '<div class="grow"><div class="t">' + esc(label(p)) + '</div><div class="p">' + esc(p) + '</div></div>' + (run[p] ? '<span class="tag g">berjalan</span>' : '') + '</div>').join('');
+  const WHY = { game: 'game', inti: 'inti', whitelist: 'whitelist', launcher: 'launcher', keyboard: 'keyboard', aksesibilitas: 'aksesibilitas', 'listener-notif': 'listener notif', autofill: 'autofill', vpn: 'VPN', 'admin-device': 'admin device', 'wallpaper-live': 'wallpaper', 'role-HOME': 'home', 'role-DIALER': 'dialer', 'role-SMS': 'SMS', 'role-ASSISTANT': 'asisten' };
+  const sorted = d.targets.slice().sort((a, b) => ((run[b] ? 1 : 0) - (run[a] ? 1 : 0)) || label(a).localeCompare(label(b)));
+  const willNow = d.mode === 'freezer' || d.scope !== 'all' ? d.running.length : d.targets.length;
+  $('#shBody').innerHTML = '<div class="pv">' +
+    (pkg && pkg !== 'grimrf.preview.none' ? '<div class="row">' + av(pkg, 'sm') + '<div class="grow"><div class="t" style="font-weight:700">' + esc(label(pkg)) + '</div><div class="muted small">Mode ' + esc(MODE_TXT[d.mode] || d.mode) + ' • ' + (d.scope === 'all' ? 'semua app user' : 'hanya yang berjalan') + '</div></div></div>' : '') +
+    '<div class="stat3"><div><b>' + willNow + '</b><span>beku sekarang</span></div><div><b>' + d.targets.length + '</b><span>kandidat</span></div><div><b>' + d.protected.length + '</b><span>dilindungi</span></div></div>' +
+    '<h4>Kandidat freeze</h4>' + (rows(sorted) || '<div class="muted small">Tidak ada.</div>') +
+    '<h4>Dilindungi</h4>' + d.protected.map(x => '<div class="app" style="pointer-events:none">' + av(x.pkg, 'sm') + '<div class="grow"><div class="t">' + esc(label(x.pkg)) + '</div><div class="p">' + esc(x.pkg) + '</div></div><span class="tag b">' + esc(WHY[x.why] || x.why) + '</span></div>').join('') +
+  '</div>';
+}
+
+/* ---------------- Diagnostik ---------------- */
+async function openDiag() {
+  const g = openSheet('Diagnostik', '<div class="row" style="padding:24px;justify-content:center"><span class="spin"></span><span class="muted small">Memeriksa izin &amp; lingkungan…</span></div>',
+    '<button class="btn grow" data-act="sheetClose">Tutup</button><button class="btn pri grow" id="dgCopy">' + ic('copy') + ' Salin laporan</button>');
+  const ua = (navigator.userAgent.match(/Chrome\/[\d.]+/) || [navigator.userAgent.slice(0, 60)])[0];
+  const methods = hasKsu() ? Object.keys(W.ksu).filter(k => typeof W.ksu[k] === 'function').join(', ') : '-';
+  const js = [
+    { id: 'bridge', lvl: Bridge.mode !== 'none' ? 1 : 0, label: 'Jembatan WebUI', detail: Bridge.mode + (Bridge.mode.indexOf('sync') > 0 && Bridge.mode.indexOf('async') < 0 ? ' (fallback sinkron — callback exec tidak berfungsi)' : '') },
+    { id: 'moddir', lvl: Bridge.moddir ? 1 : 0, label: 'Lokasi plugin (WebUI)', detail: Bridge.moddir || 'tidak ditemukan' },
+    { id: 'api', lvl: hasKsu() || Bridge.mode === 'mock' ? 1 : 0, label: 'API ksu', detail: methods },
+    { id: 'wv', lvl: 2, label: 'WebView', detail: ua },
+    { id: 'sync', lvl: S.syncErr >= 2 ? 0 : S.lastSync ? 1 : 2, label: 'Sinkronisasi state', detail: S.lastSync ? 'terakhir ' + Math.round((Date.now() - S.lastSync) / 1000) + ' dtk lalu, gagal beruntun ' + S.syncErr + 'x' : 'belum pernah' },
+  ];
+  let d = null, raw = null;
+  if (Bridge.moddir) { raw = await enqueue(() => grimrf('doctor')); d = parseJSON(raw.stdout); }
+  if (!alive(g)) return;
+  const checks = js.concat(d && Array.isArray(d.checks) ? d.checks : [{ id: 'backend', lvl: 0, label: 'Backend (grimrf doctor)', detail: raw ? ('tidak ada data. errno=' + raw.errno + ' ' + String(raw.stderr || raw.stdout || '').slice(0, 200)) : 'tidak dijalankan (folder plugin tidak ditemukan)' }]);
+  const n = { 1: 0, 0: 0, 2: 0 }; checks.forEach(c => { n[c.lvl] = (n[c.lvl] || 0) + 1; });
+  const icon = l => l === 1 ? '<span class="st ok">' + ic('check') + '</span>' : l === 0 ? '<span class="st no">' + ic('x') + '</span>' : '<span class="st in">' + ic('minus') + '</span>';
+  const logs = d && Array.isArray(d.log) ? d.log : [];
+  $('#shBody').innerHTML = '<div class="sumrow"><div><b>' + n[1] + '</b>OK</div><div><b style="color:' + (n[0] ? 'var(--bad)' : 'var(--tx)') + '">' + n[0] + '</b>Gagal</div><div><b>' + n[2] + '</b>Info</div></div>' +
+    '<div class="card" style="padding:4px 14px">' + checks.map(c => '<div class="dg" data-dg="' + esc(c.id) + '" data-lvl="' + c.lvl + '">' + icon(c.lvl) + '<div class="grow"><div class="t">' + esc(c.label) + '</div><div class="d">' + esc(c.detail) + '</div></div></div>').join('') + '</div>' +
+    (logs.length ? '<div class="fld"><div class="l">Peringatan terakhir di log</div><pre class="trace">' + esc(logs.join('\n')) + '</pre></div>' : '') +
+    '<div class="fld"><div class="l">Jejak koneksi</div><pre class="trace">' + esc(Bridge.trace.join('\n')) + '</pre></div>';
+  const report = 'ZPERFOMANCE v' + ((S.st && S.st.version) || VER) + ' — Diagnostik\n' + checks.map(c => (c.lvl === 1 ? '[OK]    ' : c.lvl === 0 ? '[GAGAL] ' : '[INFO]  ') + c.label + ': ' + c.detail).join('\n') +
+    (logs.length ? '\n-- log --\n' + logs.join('\n') : '') + '\n-- jejak --\n' + Bridge.trace.join('\n');
+  const b = $('#dgCopy'); const h = () => copyText(report, 'Laporan diagnostik disalin');
+  b.addEventListener('click', h);
+  sheetCleanup = () => b.removeEventListener('click', h);
+}
+
+/* ---------------- Aksi ---------------- */
+async function loadLog(btn) {
+  const r = await enqueue(() => grimrf('log', '300'));
+  S.logTxt = String(r.stdout || '').trim() || (r.errno ? '(gagal membaca log: ' + (r.stderr || r.errno) + ')' : '(log kosong)');
+  lastMain = ''; render();
+  const l = $('#logBox'); if (l) l.scrollTop = l.scrollHeight;
+}
+function setCfg(k, v) {
+  v = String(v);
+  if (String(S.cfg[k]) === v) return;
+  const o = { optimistic: () => { S.cfg[k] = v; }, quiet: true };
+  if (k === 'hwui_renderer') { o.quiet = false; o.okMsg = () => 'Renderer ' + (HWUI_TXT[v] || v) + ' diterapkan — buka ulang aplikasi untuk melihat efeknya'; }
+  if (k === 'auto_mode') { o.quiet = false; o.okMsg = () => v === '1' ? 'Deteksi otomatis aktif' : 'Deteksi otomatis dimatikan'; }
+  const r = mutate(['set', k, v], o);
+  if (/^(daily_|thermal_|fps_monitor)/.test(k)) r.then(() => loadExtra());
+  return r;
+}
+async function boot() {
+  S.ready = false; S.fatal = null; S.sig = ''; render();
+  let okb = false;
+  try { okb = await Bridge.init(); } catch (e) { Bridge.note('init error: ' + e); }
+  if (!okb) {
+    setFatal(Bridge.mode === 'none' ? 'Tidak bisa menjalankan perintah' : 'Folder plugin tidak ditemukan',
+      Bridge.mode === 'none' ? 'Jembatan <code>ksu.exec</code> tidak merespons. Pastikan server GrimFox aktif.' : 'Script <code>scripts/grimrf.sh</code> tidak ditemukan di lokasi yang diketahui. Pasang ulang plugin.');
+    return;
+  }
+  render();
+  await sync();
+}
+
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const a = el.dataset.act, pkg = el.dataset.pkg;
+  if (!S.ready && ['retry', 'diag', 'sheetClose'].indexOf(a) < 0) return;
+  switch (a) {
+    case 'tab':
+      if (S.tab === el.dataset.tab) break;
+      S.tab = el.dataset.tab; window.scrollTo(0, 0); render();
+      if (S.tab === 'log') loadLog();
+      else sync();
+      break;
+    case 'retry': boot(); break;
+    case 'sheetClose': closeSheet(); break;
+    case 'profile': { const v = el.dataset.v; mutate(['profile', v], { busy: 'profile:' + v, optimistic: () => { if (S.extra) S.extra.profile = v; }, okMsg: () => 'Profil ' + v + ' diterapkan' }); break; }
+    case 'dpreset': { const v = el.dataset.v; mutate(['daily-preset', v], { busy: 'dp:' + v, okMsg: () => 'Mode harian: ' + ({ stock: 'Bawaan', halus: 'Halus', super: 'Super Halus' }[v] || v) }).then(() => loadExtra()); break; }
+    case 'maint': { const v = el.dataset.v; mutate(['maint', v], { busy: 'mt:' + v, okMsg: () => 'Perawatan berjalan di latar belakang' }).then(() => loadExtra()); break; }
+    case 'maintstop': mutate(['maint-stop'], { busy: 'mtstop' }).then(() => loadExtra()); break;
+    case 'backup': mutate(['backup'], { busy: 'backup' }); break;
+    case 'bkrestore': mutate(['backup-restore'], { busy: 'bkrestore' }); break;
+    case 'accent': window.__setAccent(el.dataset.v); render(); break;
+    case 'tog': { const k = el.dataset.k; setCfg(k, on(S.cfg[k]) ? '0' : '1'); break; }
+    case 'cfg': setCfg(el.dataset.k, el.dataset.v); break;
+    case 'mode': setCfg('freeze_mode', el.dataset.v); break;
+    case 'applyRender': mutate(['apply-render'], { busy: 'apply', okMsg: () => 'Renderer diterapkan ulang' }); break;
+    case 'reload': {
+      S.appList = null; Object.keys(lblTried).forEach(k => delete lblTried[k]);
+      S.busy.reload = 1; render();
+      const ok = await sync(); delete S.busy.reload; lastMain = ''; render();
+      toast(ok ? 'Tersinkron dengan backend' : 'Sinkronisasi gagal — cek Diagnostik', ok ? 'ok' : 'err');
+      break;
+    }
+    case 'recaps': mutate(['caps-refresh'], { busy: 'recaps' }); break;
+    case 'addGame': {
+      const ex = new Set(S.games.map(g => g.pkg).concat(S.wl));
+      pickApps({ title: 'Pilih game', multi: true, exclude: ex, onDone: ps => {
+        mutate(['game-add'].concat(ps), { optimistic: () => {
+          ps.forEach(p => { if (!S.games.find(g => g.pkg === p)) S.games.push({ pkg: p, driver: 'default', gmode: 'default', downscale: 'off', fps: 'off', hwui: 'global', installed: true }); });
+          if (ps.length === 1) S.open = ps[0];
+        } });
+      } });
+      break;
+    }
+    case 'gopen': S.open = S.open === pkg ? null : pkg; lastMain = ''; render(); break;
+    case 'gset': {
+      const f = el.dataset.f, v = el.dataset.v;
+      mutate(['game-set', pkg, f, v], { optimistic: () => { const g = S.games.find(x => x.pkg === pkg); if (g) g[f] = v; }, quiet: f !== 'driver' });
+      break;
+    }
+    case 'gdel': mutate(['game-del', pkg], { optimistic: () => { S.games = S.games.filter(g => g.pkg !== pkg); if (S.open === pkg) S.open = null; } }); break;
+    case 'launch': mutate(['launch', pkg], { busy: 'launch:' + pkg }); break;
+    case 'stop': case 'stopSess': mutate(['session-stop'], { busy: 'stop' }); break;
+    case 'restore': case 'restoreNow': mutate(['restore'], { busy: 'restore' }); break;
+    case 'dStart': mutate(['daemon-start'], { busy: 'dstart' }); break;
+    case 'killbg': mutate(['kill-bg'], { busy: 'killbg' }); break;
+    case 'wladd': {
+      const ex = new Set(S.wl.concat(S.games.map(g => g.pkg)));
+      pickApps({ title: 'Tambah ke whitelist', multi: true, exclude: ex, onDone: ps => {
+        mutate(['wl-add'].concat(ps), { optimistic: () => { ps.forEach(p => { if (S.wl.indexOf(p) < 0) S.wl.push(p); }); } });
+      } });
+      break;
+    }
+    case 'wldel': mutate(['wl-del', pkg], { optimistic: () => { S.wl = S.wl.filter(p => p !== pkg); }, quiet: true }); break;
+    case 'preview': showPreview(pkg); break;
+    case 'diag': openDiag(); break;
+    case 'logref': S.busy.logref = 1; render(); await loadLog(); delete S.busy.logref; lastMain = ''; render(); break;
+    case 'logclear': { const r = await mutate(['log-clear'], { quiet: true }); if (r.ok) { S.logTxt = '(log kosong)'; lastMain = ''; render(); } break; }
+    case 'logcopy': copyText(S.logTxt || '', 'Log disalin'); break;
+  }
+});
+$('#scrim').addEventListener('click', closeSheet);
+
+/* ---------------- Sinkron otomatis ---------------- */
+function pollLoop() {
+  const live = ((S.st || {}).session || {}).active;
+  const iv = (S.tab === 'home' || S.tab === 'games' || S.tab === 'smooth' || live) ? 3000 : 6000;
+  setTimeout(async () => {
+    try { if (S.ready && document.visibilityState === 'visible' && pending === 0 && !sheetOpen()) await sync(); }
+    catch (e) {}
+    pollLoop();
+  }, iv);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.ready && pending === 0) sync(); });
+W.addEventListener('focus', () => { if (S.ready && pending === 0 && !sheetOpen()) sync(); });
+
+/* ============================================================
+ *  Mock backend (pratinjau di luar GrimFox) — API identik dgn grimrf v1.1
+ * ============================================================ */
+const Mock = (() => {
+  const apps = [['com.mobile.legends', 'Mobile Legends: Bang Bang'], ['com.tencent.ig', 'PUBG MOBILE'], ['com.dts.freefireth', 'Free Fire'], ['com.miHoYo.GenshinImpact', 'Genshin Impact'], ['com.roblox.client', 'Roblox'], ['com.activision.callofduty.shooter', 'Call of Duty: Mobile'],
+    ['com.whatsapp', 'WhatsApp'], ['com.instagram.android', 'Instagram'], ['com.zhiliaoapp.musically', 'TikTok'], ['com.spotify.music', 'Spotify'], ['com.discord', 'Discord'], ['com.facebook.katana', 'Facebook'], ['com.shopee.id', 'Shopee'], ['com.gojek.app', 'Gojek'], ['com.grabtaxi.passenger', 'Grab'], ['org.telegram.messenger', 'Telegram'], ['com.twitter.android', 'X'], ['com.netflix.mediaclient', 'Netflix'], ['id.dana', 'DANA'], ['com.tokopedia.tkpd', 'Tokopedia'], ['com.touchtype.swiftkey', 'SwiftKey'], ['com.grimfox.manager', 'GrimFox']];
+  const running = ['com.whatsapp', 'com.instagram.android', 'com.zhiliaoapp.musically', 'com.spotify.music', 'com.shopee.id', 'org.telegram.messenger', 'com.facebook.katana'];
+  const cfg = { auto_mode: '1', freeze_enabled: '1', freeze_mode: 'soft', freeze_scope: 'running', watchdog: '1', grace_sec: '20', poll_sec: '3', hwui_renderer: 'skiavk', refresh_lock: '120', anim_scale: '0.5', msaa: '0', hw_overlay_off: '0', fixed_perf: '0', no_battery_saver: '1', dnd: '1', kill_bg: '1', notify: '1', protect_listeners: '1', daily_refresh: 'adaptive', daily_anim: '0.75', daily_press: 'default', daily_phantom: '1', daily_maint: '0', no_headsup: '1', wifi_lowlat: '0', thermal_guard: '1', thermal_temp: '44', fps_monitor: '1' };
+  let games = [{ pkg: 'com.mobile.legends', driver: 'angle', gmode: 'performance', downscale: 'off', fps: '60', hwui: 'global', installed: true }, { pkg: 'com.tencent.ig', driver: 'default', gmode: 'default', downscale: 'off', fps: 'off', hwui: 'skiagl', installed: true }];
+  let wl = ['com.spotify.music', 'com.discord'];
+  let sess = null, daemon = true;
+  const logs = [];
+  const ts = () => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); };
+  const L = (t, m) => logs.push(ts() + ' [' + t + '] ' + m);
+  L('BOOT', 're-ignite/boot (sdk 34, grimfox 30000, uid 2000)'); L('RENDER', 'debug.hwui.renderer=skiavk (berlaku utk app yg dibuka setelah ini)'); L('DAEMON', 'aktif (pid 8123, sdk 34)');
+  const caps = { sdk: 34, release: '14', model: 'Xiaomi POCO F5', soc: 'SM7475', gpu: 'Qualcomm, Adreno (TM) 725, OpenGL ES 3.2', vulkan: 1, angle: 1, game_driver: 0, prerelease_driver: 0, cmd_game: 1, game_set: 1, freezer: 1, fixed_perf: 1, suspend: 1, rates: [60, 90, 120], uid: '2000', version: VER, moddir: '/mock/plugins/' + MODID, data: '/data/user_de/0/com.android.shell/grimfox/data/' + MODID };
+  const prot = g => [[g, 'game'], ['com.grimfox.manager', 'inti']].concat(wl.map(p => [p, 'whitelist']), [['com.touchtype.swiftkey', 'keyboard']]);
+  const targets = g => { const ps = {}; prot(g).forEach(x => { ps[x[0]] = 1; }); return apps.map(a => a[0]).filter(p => !ps[p]); };
+  const nowS = () => Math.floor(Date.now() / 1000);
+  const hw = () => (sess && sess.hw !== undefined) ? sess.hw : (cfg.hwui_renderer === 'default' ? '' : cfg.hwui_renderer);
+  const status = () => ({ version: VER, sdk: 34, bb: 1, daemon: daemon, dpid: daemon ? 8123 : 0, ram_total: 8192, ram_avail: 3050, ram_freed: 0, session: sess ? { active: true, game: sess.game, source: sess.source, mode: sess.mode, started: sess.started, frozen: sess.frozen } : { active: false, game: '', source: '', mode: '', started: 0, frozen: 0 }, leftover: false, hwui_prop: hw(), msaa_prop: '', now: nowS() });
+  const state = () => JSON.stringify({ ok: true, api: 2, status: status(), cfg: cfg, games: games, wl: wl, caps: caps });
+  function startSess(g, src) {
+    const t = targets(g); const fr = cfg.freeze_enabled === '1' ? (cfg.freeze_scope === 'all' && cfg.freeze_mode !== 'freezer' ? t.length : t.filter(p => running.indexOf(p) >= 0).length) : 0;
+    const gg = games.find(x => x.pkg === g);
+    sess = { game: g, source: src, mode: cfg.freeze_mode, started: nowS(), frozen: fr };
+    if (gg && gg.hwui !== 'global') sess.hw = gg.hwui === 'default' ? '' : gg.hwui;
+    L('SESSION', 'MULAI ' + g + ' (sumber=' + src + ', freeze=' + cfg.freeze_mode + ')'); L('FREEZE', 'fase fast: ' + fr + ' app dibekukan (mode ' + cfg.freeze_mode + ')'); return fr;
+  }
+  let mockProf = 'seimbang', mockDP = 'halus', mockMaint = { state: 'idle', step: '', started: 0, before: 0, after: 0, ended: 0, last: nowS() - 7200 }, mockMT = null;
+  const PRE = { stock: { daily_refresh: 'off', daily_anim: 'default', daily_press: 'default', daily_phantom: '0' }, halus: { daily_refresh: 'adaptive', daily_anim: '0.75', daily_press: 'default', daily_phantom: '1' }, super: { daily_refresh: 'max', daily_anim: '0.5', daily_press: '300', daily_phantom: '1' } };
+  const extraObj = () => {
+    const hz = Math.max.apply(null, caps.rates), tick = Math.floor(Date.now() / 1000);
+    const cur = sess && cfg.fps_monitor === '1' ? Math.max(30, Math.min(hz, 58 + Math.sin(tick / 3) * 3 - (cfg.thermal_guard === '1' ? 0 : 1))) : 0;
+    const peak = cfg.daily_refresh === 'off' ? 'null' : hz, min = cfg.daily_refresh === 'max' ? hz : 'null';
+    return { profile: mockProf, dpreset: mockDP, bat: { level: 78, temp: 412, charging: 0, plugged: 0 },
+      last: { game: 'com.mobile.legends', dur: 2710, n: 9, at: nowS() - 5400, fps: 57.8, low: 49, jank: 2.4 },
+      hist: [{ game: 'com.pubg.imobile', dur: 1500, n: 7, at: nowS() - 90000, fps: 0, low: 0, jank: 0 }, { game: 'com.mobile.legends', dur: 2710, n: 9, at: nowS() - 5400, fps: 57.8, low: 49, jank: 2.4 }],
+      fps: { on: +cfg.fps_monitor, cur: +cur.toFixed(1), avg: cur ? +(1000 / cur).toFixed(1) : 0, p99: cur ? +(1000 / cur * 1.9).toFixed(1) : 0, jank: cur ? +(2 + Math.abs(Math.sin(tick / 5)) * 5).toFixed(1) : 0, frames: cur ? 120 : 0, guard: false },
+      maint: mockMaint, daily: { refresh: cfg.daily_refresh, anim: cfg.daily_anim, press: cfg.daily_press, phantom: +cfg.daily_phantom, hz: peak + '/' + min, animnow: cfg.daily_anim === 'default' ? '1.0' : cfg.daily_anim, pressnow: cfg.daily_press === 'default' ? 'null' : cfg.daily_press } };
+  };
+  function run(args) {
+    const c = args[0], a1 = args[1], a2 = args[2], a3 = args[3];
+    switch (c) {
+      case 'state': return state();
+      case 'extra': return JSON.stringify(extraObj());
+      case 'daily-preset': { if (!PRE[a1]) return 'ERR preset tidak dikenal'; Object.assign(cfg, PRE[a1]); mockDP = a1; L('DAILY', 'preset ' + a1); return 'OK preset harian ' + a1 + ' diterapkan'; }
+      case 'maint': { if (mockMaint.state === 'running') return 'ERR perawatan masih berjalan'; if (sess) return 'ERR tidak bisa dijalankan saat sesi game aktif'; const t0 = nowS(); mockMaint = { state: 'running', step: 'cache', started: t0, before: 5200, after: 0, ended: 0, last: mockMaint.last };
+        setTimeout(() => { mockMaint.step = 'dexopt'; }, 3000); mockMT = setTimeout(() => { mockMaint = { state: 'done', step: '-', started: t0, before: 5200, after: 5388, ended: nowS(), last: nowS() }; }, 7000); return "OK perawatan '" + a1 + "' berjalan di latar belakang"; }
+      case 'maint-stop': clearTimeout(mockMT); mockMaint = { state: 'idle', step: '', started: 0, before: 0, after: 0, ended: 0, last: mockMaint.last }; return 'OK perawatan dihentikan';
+      case 'fps': return JSON.stringify({ ok: true, pkg: a1 || 'com.mobile.legends', fps: 58.3, avg_ms: 17.2, p99_ms: 31.0, jank: 3.1, frames: 120, period_ms: 8.33, layer: 'SurfaceView[mock]#1' });
+      case 'backup': return 'OK cadangan tersimpan: /sdcard/ZPERFOMANCE/zperfomance-backup.conf';
+      case 'backup-restore': return 'OK dipulihkan: 12 pengaturan, 2 game, 1 whitelist';
+      case 'profile': mockProf = a1; return 'OK profil ' + a1 + ' diterapkan';
+      case 'doctor': return JSON.stringify({ version: VER, checks: [
+        { id: 'env', lvl: 1, label: 'Lingkungan GrimFox', detail: 'GRIMFOX=true ver=30000 plugin=' + MODID }, { id: 'uid', lvl: 1, label: 'Identitas proses', detail: 'uid=2000 u:r:shell:s0' },
+        { id: 'bb', lvl: 1, label: 'BusyBox GrimFox', detail: 'aktif (standalone)' }, { id: 'data', lvl: 1, label: 'Folder data (baca/tulis)', detail: caps.data },
+        { id: 'pm', lvl: 1, label: 'Daftar aplikasi (cmd package)', detail: apps.length + ' app user' }, { id: 'setprop', lvl: 1, label: 'setprop debug.* (renderer)', detail: 'diizinkan' },
+        { id: 'appops', lvl: 1, label: 'AppOps (Soft Freeze)', detail: 'No operations.' }, { id: 'fg', lvl: 1, label: 'Deteksi aplikasi di layar', detail: 'com.grimfox.manager' },
+        { id: 'game', lvl: 1, label: 'Game Mode (cmd game)', detail: 'tersedia' }, { id: 'freezer', lvl: 1, label: 'Cgroup freezer (am freeze)', detail: 'tersedia' },
+        { id: 'daemon', lvl: daemon ? 1 : 2, label: 'Daemon', detail: daemon ? 'berjalan (pid 8123)' : 'tidur' }], log: [] });
+      case 'set': cfg[a1] = a2; if (/^daily_(refresh|anim|press|phantom)$/.test(a1)) mockDP = ''; L('CFG', a1 + '=' + a2); if (a1 === 'auto_mode') daemon = a2 === '1' || !!sess;
+        return (a1 === 'hwui_renderer' && sess && sess.hw !== undefined ? 'NOTE Renderer per game sedang aktif; renderer global diterapkan setelah sesi selesai.\n' : '') + 'OK ' + a1 + '=' + a2;
+      case 'game-add': { let n = 0; args.slice(1).forEach(p => { if (!games.find(g => g.pkg === p)) { games.push({ pkg: p, driver: 'default', gmode: 'default', downscale: 'off', fps: 'off', hwui: 'global', installed: true }); n++; } }); L('GAME', 'tambah ' + a1); return 'OK ' + n + ' game ditambahkan'; }
+      case 'game-del': games = games.filter(g => g.pkg !== a1); return 'OK game dihapus';
+      case 'game-set': { const g = games.find(x => x.pkg === a1); if (g) g[a2] = a3; L('GAME', a1 + ': ' + a2 + '=' + a3); return (a2 === 'driver' ? 'NOTE Driver berlaku setelah game ditutup penuh lalu dibuka ulang.\n' : '') + 'OK ' + a2 + '=' + a3; }
+      case 'wl-add': { let n = 0; args.slice(1).forEach(p => { if (wl.indexOf(p) < 0) { wl.push(p); n++; } }); return 'OK ' + n + ' app ditambahkan ke whitelist'; }
+      case 'wl-del': wl = wl.filter(p => p !== a1); return 'OK dihapus dari whitelist';
+      case 'launch': { if (sess && sess.game === a1) return 'OK ' + a1 + ' diluncurkan - ' + sess.frozen + ' app dibekukan'; const n = startSess(a1, 'launch'); daemon = true; return 'OK ' + a1 + ' diluncurkan - ' + n + ' app dibekukan'; }
+      case 'session-stop': if (!sess) return 'OK tidak ada sesi'; { const n = sess.frozen; L('SESSION', 'SELESAI ' + sess.game + ' (dihentikan manual), ' + n + ' app dipulihkan'); sess = null; daemon = cfg.auto_mode === '1'; return 'OK sesi selesai, ' + n + ' app dipulihkan'; }
+      case 'restore': { const n = sess ? sess.frozen : 0; sess = null; daemon = cfg.auto_mode === '1'; L('RESTORE', n + ' entri dipulihkan'); return 'OK ' + n + ' app dipulihkan, semua tweak sesi dikembalikan'; }
+      case 'kill-bg': L('CLEAN', 'kill-all: 38 -> 21 proses app'); return 'OK proses app: 38 -> 21';
+      case 'daemon-start': daemon = true; return 'OK daemon berjalan';
+      case 'apply-render': return 'OK';
+      case 'caps-refresh': return 'OK kemampuan device dipindai ulang';
+      case 'preview': { const g = a1; const t = targets(g); return JSON.stringify({ game: g, mode: cfg.freeze_mode, scope: cfg.freeze_scope, targets: t, running: t.filter(p => running.indexOf(p) >= 0), protected: prot(g).filter(x => x[0] !== 'grimrf.preview.none').map(x => ({ pkg: x[0], why: x[1] })).concat([{ pkg: 'com.android.launcher3', why: 'launcher' }]) }); }
+      case 'log': return logs.slice(-300).join('\n');
+      case 'log-clear': logs.length = 0; return 'OK log dibersihkan';
+    }
+    return 'ERR perintah tidak dikenal: ' + c;
+  }
+  return {
+    apps: apps,
+    exec(cmd) {
+      return new Promise(res => setTimeout(() => {
+        if (/^cmd package list packages/.test(cmd)) return res({ errno: 0, stdout: apps.map(a => 'package:' + a[0]).join('\n'), stderr: '' });
+        const q = []; cmd.replace(/'([^']*)'/g, (m, x) => { q.push(x); return m; });
+        let args = q.slice(1), emit = false;
+        if (args[0] === '--state') { emit = true; args = args.slice(1); }
+        let out = run(args) + '\n';
+        if (emit) out += '@@STATE@@\n' + state() + '\n';
+        res({ errno: 0, stdout: out, stderr: '' });
+      }, /launch|preview|restore|session-stop|kill-bg|doctor/.test(cmd) ? 650 : 90));
+    }
+  };
+})();
+
+/* debug hook (dipakai test otomatis; tidak mengubah apa pun) */
+W.__GRF = { S: S, Bridge: Bridge, pending: () => pending, sync: sync };
+
+/* ---------------- Start ---------------- */
+boot().then(pollLoop, e => { console.error(e); setFatal('Kesalahan WebUI', esc(String(e))); pollLoop(); });
+})();
+</script>
+</body>
+</html>
