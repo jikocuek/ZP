@@ -16,9 +16,9 @@ jobs:
         with:
           gradle-version: 8.9
       - run: gradle assembleRelease --no-daemon
-      - run: cp app/build/outputs/apk/release/app-release.apk ZPERFOMANCE-v1.7.0.apk
+      - run: cp app/build/outputs/apk/release/app-release.apk ZPERFOMANCE-v1.7.2.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ZPERFOMANCE-v1.7.0
-          path: ZPERFOMANCE-v1.7.0.apk
+          name: ZPERFOMANCE-v1.7.2
+          path: ZPERFOMANCE-v1.7.2.apk
           compression-level: 0

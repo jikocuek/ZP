@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.TimeUnit;
 
 /** Berjalan di proses Shizuku (shell uid 2000 / root), bukan di proses aplikasi. */
 public class UserService extends IUserService.Stub {
@@ -22,13 +21,22 @@ public class UserService extends IUserService.Stub {
         final StringBuffer err = new StringBuffer();
         int code;
         try {
-            Process p = new ProcessBuilder("sh", "-c", cmd).start();
+            Process p = start(cmd);
             p.getOutputStream().close();
             Thread t1 = pump(p.getInputStream(), out);
             Thread t2 = pump(p.getErrorStream(), err);
-            boolean done = p.waitFor(timeoutMs > 0 ? timeoutMs : 30000, TimeUnit.MILLISECONDS);
+            Thread w = new Thread(() -> {
+                try {
+                    p.waitFor();
+                } catch (Throwable ignored) {
+                }
+            });
+            w.setDaemon(true);
+            w.start();
+            w.join(timeoutMs > 0 ? timeoutMs : 30000);
+            boolean done = !w.isAlive();
             if (!done) {
-                p.destroyForcibly();
+                p.destroy();
                 code = -2;
                 err.append("timeout");
             } else {
@@ -42,6 +50,10 @@ public class UserService extends IUserService.Stub {
             err.append(String.valueOf(e));
         }
         return new String[] {String.valueOf(code), out.toString(), err.toString()};
+    }
+
+    protected Process start(String cmd) throws Exception {
+        return new ProcessBuilder("sh", "-c", cmd).start();
     }
 
     @Override

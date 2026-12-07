@@ -10,8 +10,8 @@ android {
         applicationId = "com.grimfox.zperf"
         minSdk = 26
         targetSdk = 34
-        versionCode = 170
-        versionName = "1.7.0"
+        versionCode = 172
+        versionName = "1.7.2"
     }
 
     buildFeatures {

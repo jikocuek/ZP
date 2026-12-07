@@ -46,6 +46,11 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile IUserService service;
     private boolean binding;
+    private boolean installing;
+    private boolean shellMode;
+    private Shizuku.UserServiceArgs args;
+    // UserService tidak menyambung dalam 12 detik -> pakai jalur cadangan
+    private final Runnable bindTimeout = this::useShell;
     private boolean pageLoaded;
 
     private WebView web;
@@ -59,8 +64,10 @@ public class MainActivity extends Activity {
 
     private final Shizuku.OnBinderReceivedListener onBinder = this::refresh;
     private final Shizuku.OnBinderDeadListener onDead = () -> {
+        ui.removeCallbacks(bindTimeout);
         service = null;
         binding = false;
+        installing = false;
         refresh();
     };
     private final Shizuku.OnRequestPermissionResultListener onPerm = (code, result) -> refresh();
@@ -68,11 +75,28 @@ public class MainActivity extends Activity {
     private final ServiceConnection conn = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder binder) {
-            final IUserService svc = IUserService.Stub.asInterface(binder);
+            if (!binding || installing) return;
+            ui.removeCallbacks(bindTimeout);
+            install(IUserService.Stub.asInterface(binder));
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            if (shellMode) return;
+            service = null;
+            binding = false;
+            installing = false;
+            ui.post(MainActivity.this::refresh);
+        }
+    };
+
+    private void install(final IUserService svc) {
+            installing = true;
             new Thread(() -> {
                 String err = deploy(svc);
                 ui.post(() -> {
                     binding = false;
+                    installing = false;
                     if (err.isEmpty()) {
                         service = svc;
                         showApp();
@@ -82,15 +106,19 @@ public class MainActivity extends Activity {
                     }
                 });
             }).start();
-        }
+    }
 
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            service = null;
-            binding = false;
-            ui.post(MainActivity.this::refresh);
+    private void useShell() {
+        if (!binding || installing) return;
+        shellMode = true;
+        try {
+            Shizuku.unbindUserService(args, conn, true);
+        } catch (Throwable e) {
+            android.util.Log.w("ZPERF", "unbind", e);
         }
-    };
+        android.util.Log.w("ZPERF", "UserService tidak tersambung, pakai shell");
+        install(new ShellService());
+    }
 
     IUserService service() {
         return service;
@@ -234,17 +262,20 @@ public class MainActivity extends Activity {
     private void bind() {
         binding = true;
         show("Memasang engine ZPERFOMANCE lewat Shizuku...", null);
-        Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(
+        args = new Shizuku.UserServiceArgs(
                 new ComponentName(getPackageName(), UserService.class.getName()))
                 .daemon(false)
                 .processNameSuffix("engine")
                 .debuggable(BuildConfig.DEBUG)
                 .version(BuildConfig.VERSION_CODE);
+        shellMode = false;
+        ui.postDelayed(bindTimeout, 12000);
         try {
             Shizuku.bindUserService(args, conn);
         } catch (Throwable e) {
-            binding = false;
-            show("Gagal terhubung ke Shizuku:\n" + e, "Coba lagi");
+            android.util.Log.w("ZPERF", "bind gagal", e);
+            ui.removeCallbacks(bindTimeout);
+            useShell();
         }
     }
 
